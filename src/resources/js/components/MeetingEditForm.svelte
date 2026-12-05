@@ -336,7 +336,7 @@
         latitude: yup.number().min(-90).max(90).required(),
         longitude: yup.number().min(-180).max(180).required(),
         published: yup.bool().required(),
-        email: yup.string().max(255).email(),
+        email: yup.string().max(254).email(),
         worldId: yup
           .string()
           .transform((v) => v.trim())
@@ -696,8 +696,7 @@
         if (advancedMarker && 'position' in advancedMarker && advancedMarker.position) {
           const newPosition = advancedMarker.position;
           if (newPosition) {
-            longitude = typeof newPosition.lng === 'function' ? newPosition.lng() : newPosition.lng;
-            latitude = typeof newPosition.lat === 'function' ? newPosition.lat() : newPosition.lat;
+            ({ lat: latitude, lng: longitude } = new google.maps.LatLngAltitude(newPosition));
             setData('longitude', longitude);
             setData('latitude', latitude);
             manualDrag = true;

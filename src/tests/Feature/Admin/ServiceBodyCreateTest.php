@@ -409,14 +409,14 @@ class ServiceBodyCreateTest extends TestCase
             ->post('/api/v1/servicebodies', $data)
             ->assertStatus(422);
 
-        // it can't be longer than be 255 characters
-        $data['email'] = str_repeat('t', 255 - 63 - 5) . '@' . str_repeat('t', 63) . 'z.com';
+        // it can't be longer than 254 characters
+        $data['email'] = str_repeat('t', 254 - 63 - 5) . '@' . str_repeat('t', 63) . 'z.com';
         $this->withHeader('Authorization', "Bearer $token")
             ->post('/api/v1/servicebodies', $data)
             ->assertStatus(422);
 
-        // it can be 255 characters
-        $data['email'] = str_repeat('t', 255 - 63 - 5) . '@' . str_repeat('t', 63) . '.com';
+        // it can be 254 characters
+        $data['email'] = str_repeat('t', 254 - 63 - 5) . '@' . str_repeat('t', 63) . '.com';
         $this->withHeader('Authorization', "Bearer $token")
             ->post('/api/v1/servicebodies', $data)
             ->assertStatus(201);
