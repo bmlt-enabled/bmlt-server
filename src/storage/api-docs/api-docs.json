@@ -20,14 +20,14 @@
                 "operationId": "createErrorTest",
                 "requestBody": {
                     "description": "Pass in error test object.",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/ErrorTest"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "201": {
@@ -123,14 +123,14 @@
                 "operationId": "createFormat",
                 "requestBody": {
                     "description": "Pass in format object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/FormatCreate"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "201": {
@@ -272,14 +272,14 @@
                 ],
                 "requestBody": {
                     "description": "Pass in format object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/FormatUpdate"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "204": {
@@ -301,6 +301,88 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/AuthenticationError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns when no format exists.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bmltToken": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "rootServer"
+                ],
+                "summary": "Patches a format",
+                "description": "Patches a single format by id.",
+                "operationId": "patchFormat",
+                "parameters": [
+                    {
+                        "name": "formatId",
+                        "in": "path",
+                        "description": "ID of format",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": "1"
+                    }
+                ],
+                "requestBody": {
+                    "description": "Pass in fields you want to update.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FormatPartialUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Returns when not authenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthenticationError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Returns when unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthorizationError"
                                 }
                             }
                         }
@@ -412,88 +494,6 @@
                         "bmltToken": []
                     }
                 ]
-            },
-            "patch": {
-                "tags": [
-                    "rootServer"
-                ],
-                "summary": "Patches a format",
-                "description": "Patches a single format by id.",
-                "operationId": "patchFormat",
-                "parameters": [
-                    {
-                        "name": "formatId",
-                        "in": "path",
-                        "description": "ID of format",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        },
-                        "example": "1"
-                    }
-                ],
-                "requestBody": {
-                    "description": "Pass in fields you want to update.",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/FormatPartialUpdate"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "description": "Success."
-                    },
-                    "401": {
-                        "description": "Returns when not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthenticationError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Returns when unauthorized",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthorizationError"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Returns when no format exists.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/NotFoundError"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bmltToken": []
-                    }
-                ]
             }
         },
         "/api/v1/geo/geocode": {
@@ -506,14 +506,14 @@
                 "operationId": "geocode",
                 "requestBody": {
                     "description": "The address to geocode",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/GeocodeRequest"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "200": {
@@ -577,14 +577,14 @@
                 "operationId": "timezone",
                 "requestBody": {
                     "description": "Pass in the coordinates to look up.",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/TimeZoneRequest"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "200": {
@@ -863,14 +863,14 @@
                 "operationId": "createMeeting",
                 "requestBody": {
                     "description": "Pass in meeting object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/MeetingCreate"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "201": {
@@ -1012,14 +1012,106 @@
                 ],
                 "requestBody": {
                     "description": "Pass in meeting object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/MeetingUpdate"
                             }
                         }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Returns when user is not authenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthenticationError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Returns when user is unauthorized to perform action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthorizationError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns when no meeting exists.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
                     }
+                },
+                "security": [
+                    {
+                        "bmltToken": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "rootServer"
+                ],
+                "summary": "Patches a meeting",
+                "description": "Patches a meeting by id",
+                "operationId": "patchMeeting",
+                "parameters": [
+                    {
+                        "name": "meetingId",
+                        "in": "path",
+                        "description": "ID of meeting",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": "1"
+                    },
+                    {
+                        "name": "skipVenueTypeLocationValidation",
+                        "in": "query",
+                        "description": "specify true to skip venue type location validation",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "example": "true"
+                    }
+                ],
+                "requestBody": {
+                    "description": "Pass in fields you want to update.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MeetingPartialUpdate"
+                            }
+                        }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "204": {
@@ -1122,98 +1214,6 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/NotFoundError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bmltToken": []
-                    }
-                ]
-            },
-            "patch": {
-                "tags": [
-                    "rootServer"
-                ],
-                "summary": "Patches a meeting",
-                "description": "Patches a meeting by id",
-                "operationId": "patchMeeting",
-                "parameters": [
-                    {
-                        "name": "meetingId",
-                        "in": "path",
-                        "description": "ID of meeting",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        },
-                        "example": "1"
-                    },
-                    {
-                        "name": "skipVenueTypeLocationValidation",
-                        "in": "query",
-                        "description": "specify true to skip venue type location validation",
-                        "required": false,
-                        "schema": {
-                            "type": "boolean"
-                        },
-                        "example": "true"
-                    }
-                ],
-                "requestBody": {
-                    "description": "Pass in fields you want to update.",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/MeetingPartialUpdate"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "description": "Success."
-                    },
-                    "401": {
-                        "description": "Returns when user is not authenticated.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthenticationError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Returns when user is unauthorized to perform action.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthorizationError"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Returns when no meeting exists.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/NotFoundError"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationError"
                                 }
                             }
                         }
@@ -1348,14 +1348,14 @@
                 "operationId": "createServiceBody",
                 "requestBody": {
                     "description": "Pass in service body object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/ServiceBodyCreate"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "201": {
@@ -1497,14 +1497,96 @@
                 ],
                 "requestBody": {
                     "description": "Pass in service body object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/ServiceBodyUpdate"
                             }
                         }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Returns when user is not authenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthenticationError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Returns when user is unauthorized to perform action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthorizationError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns when no service body exists.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
                     }
+                },
+                "security": [
+                    {
+                        "bmltToken": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "rootServer"
+                ],
+                "summary": "Patches a service body",
+                "description": "Patches a single service body by id.",
+                "operationId": "patchServiceBody",
+                "parameters": [
+                    {
+                        "name": "serviceBodyId",
+                        "in": "path",
+                        "description": "ID of service body",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": "1"
+                    }
+                ],
+                "requestBody": {
+                    "description": "Pass in fields you want to update.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ServiceBodyPartialUpdate"
+                            }
+                        }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "204": {
@@ -1583,11 +1665,11 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "default": "false",
                             "enum": [
                                 "true",
                                 "false"
-                            ]
+                            ],
+                            "default": "false"
                         },
                         "example": "false"
                     }
@@ -1632,88 +1714,6 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ConflictError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bmltToken": []
-                    }
-                ]
-            },
-            "patch": {
-                "tags": [
-                    "rootServer"
-                ],
-                "summary": "Patches a service body",
-                "description": "Patches a single service body by id.",
-                "operationId": "patchServiceBody",
-                "parameters": [
-                    {
-                        "name": "serviceBodyId",
-                        "in": "path",
-                        "description": "ID of service body",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        },
-                        "example": "1"
-                    }
-                ],
-                "requestBody": {
-                    "description": "Pass in fields you want to update.",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ServiceBodyPartialUpdate"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "description": "Success."
-                    },
-                    "401": {
-                        "description": "Returns when user is not authenticated.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthenticationError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Returns when user is unauthorized to perform action.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthorizationError"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Returns when no service body exists.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/NotFoundError"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationError"
                                 }
                             }
                         }
@@ -1851,14 +1851,14 @@
                 "operationId": "updateSettings",
                 "requestBody": {
                     "description": "Pass in settings object with values to update",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/SettingsUpdate"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "204": {
@@ -1912,14 +1912,14 @@
                 "operationId": "authToken",
                 "requestBody": {
                     "description": "User credentials",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/TokenCredentials"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "200": {
@@ -2077,14 +2077,14 @@
                 "operationId": "createUser",
                 "requestBody": {
                     "description": "Pass in user object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/UserCreate"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "201": {
@@ -2226,14 +2226,14 @@
                 ],
                 "requestBody": {
                     "description": "Pass in user object",
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/UserUpdate"
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "204": {
@@ -2255,6 +2255,88 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/AuthenticationError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Returns when no user exists.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bmltToken": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "rootServer"
+                ],
+                "summary": "Patches a user",
+                "description": "Patches a user by id.",
+                "operationId": "partialUpdateUser",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "description": "ID of user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": "1"
+                    }
+                ],
+                "requestBody": {
+                    "description": "Pass in fields you want to update.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserPartialUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Returns when not authenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthenticationError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Returns when unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthorizationError"
                                 }
                             }
                         }
@@ -2356,94 +2438,13 @@
                         "bmltToken": []
                     }
                 ]
-            },
-            "patch": {
-                "tags": [
-                    "rootServer"
-                ],
-                "summary": "Patches a user",
-                "description": "Patches a user by id.",
-                "operationId": "partialUpdateUser",
-                "parameters": [
-                    {
-                        "name": "userId",
-                        "in": "path",
-                        "description": "ID of user",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int64"
-                        },
-                        "example": "1"
-                    }
-                ],
-                "requestBody": {
-                    "description": "Pass in fields you want to update.",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UserPartialUpdate"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "description": "Success."
-                    },
-                    "401": {
-                        "description": "Returns when not authenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthenticationError"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Returns when unauthorized",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthorizationError"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Returns when no user exists.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/NotFoundError"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bmltToken": []
-                    }
-                ]
             }
         }
     },
     "components": {
         "schemas": {
             "ErrorTest": {
+                "type": "object",
                 "properties": {
                     "arbitrary_string": {
                         "type": "string",
@@ -2457,62 +2458,58 @@
                         "type": "boolean",
                         "example": true
                     }
-                },
-                "type": "object"
+                }
             },
             "AuthenticationError": {
-                "required": [
-                    "message"
-                ],
+                "type": "object",
                 "properties": {
                     "message": {
                         "type": "string",
                         "example": "Unauthenticated."
                     }
                 },
-                "type": "object"
-            },
-            "AuthorizationError": {
                 "required": [
                     "message"
-                ],
+                ]
+            },
+            "AuthorizationError": {
+                "type": "object",
                 "properties": {
                     "message": {
                         "type": "string",
                         "example": "This action is unauthorized."
                     }
                 },
-                "type": "object"
-            },
-            "NotFoundError": {
                 "required": [
                     "message"
-                ],
+                ]
+            },
+            "NotFoundError": {
+                "type": "object",
                 "properties": {
                     "message": {
                         "type": "string",
                         "example": "The requested resource was not found."
                     }
                 },
-                "type": "object"
-            },
-            "ConflictError": {
                 "required": [
                     "message"
-                ],
+                ]
+            },
+            "ConflictError": {
+                "type": "object",
                 "properties": {
                     "message": {
                         "type": "string",
                         "example": "Conflict Error"
                     }
                 },
-                "type": "object"
+                "required": [
+                    "message"
+                ]
             },
             "ValidationError": {
-                "required": [
-                    "message",
-                    "errors"
-                ],
+                "type": "object",
                 "properties": {
                     "message": {
                         "type": "string",
@@ -2529,21 +2526,25 @@
                         }
                     }
                 },
-                "type": "object"
+                "required": [
+                    "message",
+                    "errors"
+                ]
             },
             "ServerError": {
-                "required": [
-                    "message"
-                ],
+                "type": "object",
                 "properties": {
                     "message": {
                         "type": "string",
                         "example": "Server Error"
                     }
                 },
-                "type": "object"
+                "required": [
+                    "message"
+                ]
             },
             "FormatBase": {
+                "type": "object",
                 "properties": {
                     "worldId": {
                         "type": "string",
@@ -2559,16 +2560,10 @@
                             "$ref": "#/components/schemas/FormatTranslation"
                         }
                     }
-                },
-                "type": "object"
+                }
             },
             "FormatTranslation": {
-                "required": [
-                    "key",
-                    "name",
-                    "description",
-                    "language"
-                ],
+                "type": "object",
                 "properties": {
                     "key": {
                         "type": "string"
@@ -2583,28 +2578,33 @@
                         "type": "string"
                     }
                 },
-                "type": "object"
+                "required": [
+                    "key",
+                    "name",
+                    "description",
+                    "language"
+                ]
             },
             "Format": {
+                "type": "object",
                 "required": [
                     "id",
                     "worldId",
                     "type",
                     "translations"
                 ],
-                "type": "object",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/FormatBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "id": {
                                 "type": "integer",
                                 "example": 0
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },
@@ -2642,19 +2642,20 @@
                 }
             },
             "GeocodeRequest": {
-                "required": [
-                    "address"
-                ],
+                "type": "object",
                 "properties": {
                     "address": {
-                        "description": "The address to geocode.",
                         "type": "string",
+                        "description": "The address to geocode.",
                         "example": "1600 Pennsylvania Ave NW, Washington, DC, us"
                     }
                 },
-                "type": "object"
+                "required": [
+                    "address"
+                ]
             },
             "GeocodeResponse": {
+                "type": "object",
                 "properties": {
                     "latitude": {
                         "type": "number",
@@ -2678,70 +2679,70 @@
                         "type": "string",
                         "example": "1600 Pennsylvania Avenue NW, Washington, DC 20500, USA"
                     }
-                },
-                "type": "object"
+                }
             },
             "TimeZoneRequest": {
-                "required": [
-                    "latitude",
-                    "longitude"
-                ],
+                "type": "object",
                 "properties": {
                     "latitude": {
-                        "description": "The latitude to look up.",
                         "type": "number",
                         "format": "float",
+                        "description": "The latitude to look up.",
                         "example": 38.8976763
                     },
                     "longitude": {
-                        "description": "The longitude to look up.",
                         "type": "number",
                         "format": "float",
+                        "description": "The longitude to look up.",
                         "example": -77.0365298
                     }
                 },
-                "type": "object"
+                "required": [
+                    "latitude",
+                    "longitude"
+                ]
             },
             "TimeZoneResponse": {
+                "type": "object",
                 "properties": {
                     "timeZone": {
-                        "description": "The IANA time zone identifier for the coordinates, or null if none applies (for example, open ocean).",
                         "type": "string",
-                        "example": "America/New_York",
-                        "nullable": true
+                        "description": "The IANA time zone identifier for the coordinates, or null if none applies (for example, open ocean).",
+                        "nullable": true,
+                        "example": "America/New_York"
                     }
-                },
-                "type": "object"
+                }
             },
             "MeetingChangeResource": {
+                "type": "object",
                 "properties": {
                     "dateString": {
-                        "description": "Human-readable date and time.",
                         "type": "string",
+                        "description": "Human-readable date and time.",
                         "example": "3:35 PM, 10/14/2024"
                     },
                     "userName": {
-                        "description": "Name of the user who made the change.",
                         "type": "string",
+                        "description": "Name of the user who made the change.",
                         "example": "Greater New York Regional Administrator"
                     },
                     "serviceBodyName": {
-                        "description": "Name of the service body related to the meeting.",
                         "type": "string",
+                        "description": "Name of the service body related to the meeting.",
                         "example": "Bronx Area Service"
                     },
                     "details": {
-                        "description": "List of details about the changes.",
                         "type": "array",
+                        "description": "List of details about the changes.",
                         "items": {
                             "type": "string",
                             "example": "email_contact was deleted."
                         }
                     }
-                },
-                "type": "object"
+                }
             },
             "MeetingBase": {
+                "type": "object",
                 "properties": {
                     "serviceBodyId": {
                         "type": "integer",
@@ -2897,18 +2898,18 @@
                     },
                     "customFields": {
                         "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
                         "example": {
                             "key1": "value1",
                             "key2": "value2"
-                        },
-                        "additionalProperties": {
-                            "type": "string"
                         }
                     }
-                },
-                "type": "object"
+                }
             },
             "Meeting": {
+                "type": "object",
                 "required": [
                     "id",
                     "serviceBodyId",
@@ -2926,19 +2927,18 @@
                     "worldId",
                     "name"
                 ],
-                "type": "object",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/MeetingBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "id": {
                                 "type": "integer",
                                 "example": 0
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },
@@ -2994,6 +2994,7 @@
                 }
             },
             "RootServerBase": {
+                "type": "object",
                 "properties": {
                     "sourceId": {
                         "type": "integer",
@@ -3008,18 +3009,10 @@
                         "example": "https://example.com/main_server"
                     },
                     "statistics": {
-                        "required": [
-                            "serviceBodies",
-                            "meetings"
-                        ],
+                        "type": "object",
                         "properties": {
                             "serviceBodies": {
-                                "required": [
-                                    "numZones",
-                                    "numRegions",
-                                    "numAreas",
-                                    "numGroups"
-                                ],
+                                "type": "object",
                                 "properties": {
                                     "numZones": {
                                         "type": "integer",
@@ -3038,16 +3031,15 @@
                                         "example": 0
                                     }
                                 },
-                                "type": "object"
+                                "required": [
+                                    "numZones",
+                                    "numRegions",
+                                    "numAreas",
+                                    "numGroups"
+                                ]
                             },
                             "meetings": {
-                                "required": [
-                                    "numTotal",
-                                    "numInPerson",
-                                    "numVirtual",
-                                    "numHybrid",
-                                    "numUnknown"
-                                ],
+                                "type": "object",
                                 "properties": {
                                     "numTotal": {
                                         "type": "integer",
@@ -3070,10 +3062,19 @@
                                         "example": 0
                                     }
                                 },
-                                "type": "object"
+                                "required": [
+                                    "numTotal",
+                                    "numInPerson",
+                                    "numVirtual",
+                                    "numHybrid",
+                                    "numUnknown"
+                                ]
                             }
                         },
-                        "type": "object"
+                        "required": [
+                            "serviceBodies",
+                            "meetings"
+                        ]
                     },
                     "serverInfo": {
                         "type": "string",
@@ -3084,10 +3085,10 @@
                         "format": "date-time",
                         "example": "2022-11-25 04:16:26"
                     }
-                },
-                "type": "object"
+                }
             },
             "RootServer": {
+                "type": "object",
                 "required": [
                     "id",
                     "sourceId",
@@ -3095,19 +3096,18 @@
                     "url",
                     "lastSuccessfulImport"
                 ],
-                "type": "object",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/RootServerBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "id": {
                                 "type": "integer",
                                 "example": 0
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },
@@ -3118,11 +3118,12 @@
                 }
             },
             "ServiceBodyBase": {
+                "type": "object",
                 "properties": {
                     "parentId": {
                         "type": "integer",
-                        "example": 0,
-                        "nullable": true
+                        "nullable": true,
+                        "example": 0
                     },
                     "name": {
                         "type": "string",
@@ -3157,8 +3158,8 @@
                     },
                     "meetingUpdateUrl": {
                         "type": "string",
-                        "example": "https://example.com/meeting-update",
-                        "nullable": true
+                        "nullable": true,
+                        "example": "https://example.com/meeting-update"
                     },
                     "email": {
                         "type": "string",
@@ -3168,10 +3169,10 @@
                         "type": "string",
                         "example": "string"
                     }
-                },
-                "type": "object"
+                }
             },
             "ServiceBody": {
+                "type": "object",
                 "required": [
                     "id",
                     "parentId",
@@ -3186,19 +3187,18 @@
                     "email",
                     "worldId"
                 ],
-                "type": "object",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/ServiceBodyBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "id": {
                                 "type": "integer",
                                 "example": 0
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },
@@ -3246,11 +3246,7 @@
                 }
             },
             "ServiceBodyEditor": {
-                "required": [
-                    "userId",
-                    "displayName",
-                    "readOnly"
-                ],
+                "type": "object",
                 "properties": {
                     "userId": {
                         "type": "integer",
@@ -3265,7 +3261,11 @@
                         "example": false
                     }
                 },
-                "type": "object"
+                "required": [
+                    "userId",
+                    "displayName",
+                    "readOnly"
+                ]
             },
             "ServiceBodyEditorCollection": {
                 "type": "array",
@@ -3274,6 +3274,7 @@
                 }
             },
             "SettingsBase": {
+                "type": "object",
                 "properties": {
                     "googleApiKey": {
                         "type": "string"
@@ -3356,10 +3357,10 @@
                     "formatLangNames": {
                         "type": "object"
                     }
-                },
-                "type": "object"
+                }
             },
             "SettingsObject": {
+                "type": "object",
                 "properties": {
                     "googleApiKey": {
                         "type": "string",
@@ -3379,8 +3380,8 @@
                     },
                     "defaultSortKey": {
                         "type": "string",
-                        "example": null,
-                        "nullable": true
+                        "nullable": true,
+                        "example": null
                     },
                     "language": {
                         "type": "string",
@@ -3466,8 +3467,7 @@
                         "type": "object",
                         "example": []
                     }
-                },
-                "type": "object"
+                }
             },
             "SettingsUpdate": {
                 "description": "Partial update object - include only the settings you want to update",
@@ -3478,12 +3478,7 @@
                 ]
             },
             "Token": {
-                "required": [
-                    "access_token",
-                    "expires_at",
-                    "token_type",
-                    "user_id"
-                ],
+                "type": "object",
                 "properties": {
                     "access_token": {
                         "type": "string",
@@ -3502,13 +3497,15 @@
                         "example": 1
                     }
                 },
-                "type": "object"
+                "required": [
+                    "access_token",
+                    "expires_at",
+                    "token_type",
+                    "user_id"
+                ]
             },
             "TokenCredentials": {
-                "required": [
-                    "username",
-                    "password"
-                ],
+                "type": "object",
                 "properties": {
                     "username": {
                         "type": "string",
@@ -3521,9 +3518,13 @@
                         "example": "PassWord12345"
                     }
                 },
-                "type": "object"
+                "required": [
+                    "username",
+                    "password"
+                ]
             },
             "UserBase": {
+                "type": "object",
                 "properties": {
                     "username": {
                         "type": "string",
@@ -3549,10 +3550,10 @@
                         "type": "integer",
                         "example": 0
                     }
-                },
-                "type": "object"
+                }
             },
             "User": {
+                "type": "object",
                 "required": [
                     "id",
                     "username",
@@ -3562,12 +3563,12 @@
                     "email",
                     "ownerId"
                 ],
-                "type": "object",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/UserBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "id": {
                                 "type": "integer",
@@ -3576,56 +3577,55 @@
                             "lastLoginAt": {
                                 "type": "string",
                                 "format": "date-time",
-                                "example": "2019-05-02T05:05:00.000000Z",
-                                "nullable": true
+                                "nullable": true,
+                                "example": "2019-05-02T05:05:00.000000Z"
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },
             "UserCreate": {
+                "type": "object",
                 "required": [
                     "username",
                     "password",
                     "type",
                     "displayName"
                 ],
-                "type": "object",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/UserBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "password": {
                                 "type": "string",
                                 "example": "string"
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },
             "UserUpdate": {
+                "type": "object",
                 "required": [
                     "username",
                     "type",
                     "displayName"
                 ],
-                "type": "object",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/UserBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "password": {
                                 "type": "string",
                                 "example": "string"
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },
@@ -3636,13 +3636,13 @@
                         "$ref": "#/components/schemas/UserBase"
                     },
                     {
+                        "type": "object",
                         "properties": {
                             "password": {
                                 "type": "string",
                                 "example": "string"
                             }
-                        },
-                        "type": "object"
+                        }
                     }
                 ]
             },

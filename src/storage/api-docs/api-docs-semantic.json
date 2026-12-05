@@ -27,6 +27,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
+                                        "type": "object",
                                         "properties": {
                                             "key": {
                                                 "type": "string"
@@ -34,8 +35,7 @@
                                             "description": {
                                                 "type": "string"
                                             }
-                                        },
-                                        "type": "object"
+                                        }
                                     }
                                 }
                             }
@@ -91,6 +91,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
+                                        "type": "object",
                                         "properties": {
                                             "ids": {
                                                 "type": "string"
@@ -98,8 +99,7 @@
                                             "meeting_key_value": {
                                                 "type": "string"
                                             }
-                                        },
-                                        "type": "object"
+                                        }
                                     }
                                 }
                             }
@@ -302,6 +302,7 @@
                                             }
                                         },
                                         {
+                                            "type": "object",
                                             "properties": {
                                                 "meetings": {
                                                     "type": "array",
@@ -315,8 +316,7 @@
                                                         "$ref": "#/components/schemas/SemanticFormat"
                                                     }
                                                 }
-                                            },
-                                            "type": "object"
+                                            }
                                         }
                                     ]
                                 }
@@ -429,6 +429,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "object",
                                     "properties": {
                                         "nw_corner_longitude": {
                                             "type": "number",
@@ -446,8 +447,7 @@
                                             "type": "number",
                                             "format": "float"
                                         }
-                                    },
-                                    "type": "object"
+                                    }
                                 }
                             }
                         }
@@ -503,15 +503,16 @@
     "components": {
         "schemas": {
             "SemanticMeeting": {
+                "type": "object",
                 "description": "A meeting record. The actual field set depends on the server's enabled fields and the `data_field_key` parameter.",
                 "properties": {
                     "id_bigint": {
-                        "description": "Numeric meeting ID, returned as a string.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Numeric meeting ID, returned as a string."
                     },
                     "worldid_mixed": {
-                        "description": "NAWS world committee code.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "NAWS world committee code."
                     },
                     "shared_group_id_bigint": {
                         "type": "string"
@@ -520,27 +521,27 @@
                         "type": "string"
                     },
                     "weekday_tinyint": {
-                        "description": "1=Sunday … 7=Saturday.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "1=Sunday … 7=Saturday."
                     },
                     "venue_type": {
-                        "description": "1=In-person, 2=Virtual, 3=Hybrid.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "1=In-person, 2=Virtual, 3=Hybrid."
                     },
                     "start_time": {
-                        "description": "Local start time, HH:MM:SS.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Local start time, HH:MM:SS."
                     },
                     "duration_time": {
-                        "description": "Duration, HH:MM:SS.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Duration, HH:MM:SS."
                     },
                     "time_zone": {
                         "type": "string"
                     },
                     "formats": {
-                        "description": "Comma-separated format key strings.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Comma-separated format key strings."
                     },
                     "lang_enum": {
                         "type": "string"
@@ -552,12 +553,12 @@
                         "type": "string"
                     },
                     "distance_in_km": {
-                        "description": "Present only when sorting by distance.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Present only when sorting by distance."
                     },
                     "distance_in_miles": {
-                        "description": "Present only when sorting by distance.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Present only when sorting by distance."
                     },
                     "meeting_name": {
                         "type": "string"
@@ -620,12 +621,12 @@
                         "type": "string"
                     },
                     "root_server_id": {
-                        "description": "Aggregator mode only — ID of the root server this meeting came from.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Aggregator mode only — ID of the root server this meeting came from."
                     },
                     "source_id": {
-                        "description": "Aggregator mode only — ID of this meeting on its source root server.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Aggregator mode only — ID of this meeting on its source root server."
                     },
                     "root_server_uri": {
                         "type": "string"
@@ -634,10 +635,10 @@
                         "type": "string"
                     }
                 },
-                "type": "object",
                 "additionalProperties": true
             },
             "SemanticFormat": {
+                "type": "object",
                 "properties": {
                     "key_string": {
                         "type": "string"
@@ -658,25 +659,25 @@
                         "type": "string"
                     },
                     "meeting_update_url": {
-                        "description": "URL of the service body's meeting update form.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "URL of the service body's meeting update form."
                     },
                     "root_server_id": {
-                        "description": "Aggregator mode only.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Aggregator mode only."
                     },
                     "root_server_uri": {
-                        "description": "Aggregator mode only.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Aggregator mode only."
                     },
                     "format_type_enum": {
                         "type": "string"
                     }
                 },
-                "type": "object",
                 "additionalProperties": true
             },
             "SemanticServiceBody": {
+                "type": "object",
                 "properties": {
                     "id": {
                         "type": "string"
@@ -703,29 +704,29 @@
                         "type": "string"
                     },
                     "root_server_id": {
-                        "description": "Aggregator mode only.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Aggregator mode only."
                     },
                     "root_server_uri": {
-                        "description": "Aggregator mode only.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Aggregator mode only."
                     }
                 },
-                "type": "object",
                 "additionalProperties": true
             },
             "SemanticMeetingChange": {
+                "type": "object",
                 "properties": {
                     "date_int": {
-                        "description": "Unix timestamp of the change.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Unix timestamp of the change."
                     },
                     "date_string": {
                         "type": "string"
                     },
                     "change_type": {
-                        "description": "e.g. comdef_change_type_change, comdef_change_type_new, comdef_change_type_delete.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "e.g. comdef_change_type_change, comdef_change_type_new, comdef_change_type_delete."
                     },
                     "meeting_id": {
                         "type": "string"
@@ -746,15 +747,15 @@
                         "type": "string"
                     },
                     "details": {
-                        "description": "Per-field before/after values for change events.",
                         "type": "object",
+                        "description": "Per-field before/after values for change events.",
                         "additionalProperties": true
                     }
                 },
-                "type": "object",
                 "additionalProperties": true
             },
             "SemanticServerInfo": {
+                "type": "object",
                 "properties": {
                     "version": {
                         "type": "string"
@@ -763,8 +764,8 @@
                         "type": "string"
                     },
                     "langs": {
-                        "description": "Comma-separated language codes.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Comma-separated language codes."
                     },
                     "nativeLang": {
                         "type": "string"
@@ -813,8 +814,8 @@
                         "type": "string"
                     },
                     "available_keys": {
-                        "description": "Comma-separated list of field keys exposed by this server.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Comma-separated list of field keys exposed by this server."
                     },
                     "google_api_key": {
                         "type": "string"
@@ -831,17 +832,16 @@
                         ]
                     }
                 },
-                "type": "object",
                 "additionalProperties": true
             },
             "SemanticError": {
+                "type": "object",
                 "properties": {
                     "error": {
-                        "description": "Human-readable error message.",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Human-readable error message."
                     }
                 },
-                "type": "object",
                 "additionalProperties": true
             }
         },
@@ -907,11 +907,11 @@
                 "description": "Logical operator for combining multiple `formats` values. Defaults to AND.",
                 "schema": {
                     "type": "string",
-                    "default": "AND",
                     "enum": [
                         "AND",
                         "OR"
-                    ]
+                    ],
+                    "default": "AND"
                 }
             },
             "SemServices": {
@@ -992,8 +992,8 @@
                 "description": "Earliest start hour (0–23).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 23,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 23
                 }
             },
             "SemStartsAfterM": {
@@ -1002,8 +1002,8 @@
                 "description": "Earliest start minute (0–59).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 59,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 59
                 }
             },
             "SemStartsBeforeH": {
@@ -1012,8 +1012,8 @@
                 "description": "Latest start hour (0–23).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 23,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 23
                 }
             },
             "SemStartsBeforeM": {
@@ -1022,8 +1022,8 @@
                 "description": "Latest start minute (0–59).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 59,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 59
                 }
             },
             "SemEndsBeforeH": {
@@ -1032,8 +1032,8 @@
                 "description": "Latest end hour (0–23).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 23,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 23
                 }
             },
             "SemEndsBeforeM": {
@@ -1042,8 +1042,8 @@
                 "description": "Latest end minute (0–59).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 59,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 59
                 }
             },
             "SemMinDurationH": {
@@ -1061,8 +1061,8 @@
                 "description": "Minimum duration, minutes portion (0–59).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 59,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 59
                 }
             },
             "SemMaxDurationH": {
@@ -1080,8 +1080,8 @@
                 "description": "Maximum duration, minutes portion (0–59).",
                 "schema": {
                     "type": "integer",
-                    "maximum": 59,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 59
                 }
             },
             "SemLatVal": {
@@ -1091,8 +1091,8 @@
                 "schema": {
                     "type": "number",
                     "format": "float",
-                    "maximum": 90,
-                    "minimum": -90
+                    "minimum": -90,
+                    "maximum": 90
                 }
             },
             "SemLongVal": {
@@ -1102,8 +1102,8 @@
                 "schema": {
                     "type": "number",
                     "format": "float",
-                    "maximum": 180,
-                    "minimum": -180
+                    "minimum": -180,
+                    "maximum": 180
                 }
             },
             "SemGeoWidth": {
@@ -1197,8 +1197,8 @@
                 "description": "Page number, 1-based. Only meaningful when `page_size` is set.",
                 "schema": {
                     "type": "integer",
-                    "default": 1,
-                    "minimum": 1
+                    "minimum": 1,
+                    "default": 1
                 }
             },
             "SemAdvancedPublished": {
@@ -1243,7 +1243,6 @@
             }
         }
     },
-    "security": [],
     "tags": [
         {
             "name": "Meetings",

@@ -126,7 +126,7 @@
           .transform((v) => v.trim())
           .max(255)
           .required(),
-        email: yup.string().email().max(255),
+        email: yup.string().email().max(254),
         description: yup.string().transform((v) => v.trim()),
         url: yup
           .string()

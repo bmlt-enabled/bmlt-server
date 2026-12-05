@@ -81,7 +81,7 @@
     },
     extend: validator({
       schema: yup.object({
-        email: yup.string().max(255).email(),
+        email: yup.string().max(254).email(),
         displayName: yup
           .string()
           .transform((v) => v.trim())

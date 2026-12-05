@@ -7,7 +7,7 @@
     "require": {
         "php": "^8.3.0",
         "bmlt-enabled/geo-api-php-client": "^1.0.3",
-        "darkaonline/l5-swagger": "^11.0",
+        "darkaonline/l5-swagger": "^12.0",
         "doctrine/dbal": "^4.2",
         "guzzlehttp/guzzle": "^8.1",
         "laravel/framework": "^13.0",
