@@ -185,7 +185,7 @@ class MeetingController extends ResourceController
                 'latitude' => 'required|numeric|between:-90,90',
                 'longitude' => 'required|numeric|between:-180,180',
                 'published' => 'required|boolean',
-                'email' => 'nullable|email|max:255',
+                'email' => 'nullable|email|max:254',
                 'worldId' => 'nullable|string|max:30',
                 'name' => 'required|string|max:128',
                 'timeZone' => ['nullable', 'string', 'max:40', new IANATimeZone()],

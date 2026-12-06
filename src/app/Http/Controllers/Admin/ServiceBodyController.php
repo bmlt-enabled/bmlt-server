@@ -194,7 +194,7 @@ class ServiceBodyController extends ResourceController
             'url' => 'nullable|url|max:255',
             'meetingUpdateUrl' => 'nullable|url|max:255',
             'helpline' => 'nullable|string|max:255',
-            'email' => 'nullable|email|max:255',
+            'email' => 'nullable|email|max:254',
             'worldId' => 'nullable|string|max:30',
         ]));
     }
