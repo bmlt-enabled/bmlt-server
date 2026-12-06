@@ -1,4 +1,4 @@
-## 4.2.10 (UNRELEASED)
+## 4.3.0 (December 6, 2026)
 * Updated Italian translations.
 * Prevented setting a service body's parent to itself or one of its children.
 * Fixed issue when BMLT admin is open in multiple browser tabs.
