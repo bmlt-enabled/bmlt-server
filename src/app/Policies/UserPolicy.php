@@ -44,7 +44,7 @@ class UserPolicy
         }
 
         if ($user->isServiceBodyAdmin()) {
-            return $user->id_bigint == $resourceUser->owner_id_bigint;
+            return $user->id_bigint == $resourceUser->owner_id_bigint && !$resourceUser->isAdmin();
         }
 
         if ($user->isAdmin()) {
