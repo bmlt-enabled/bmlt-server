@@ -57,6 +57,11 @@ class TokenController extends Controller
     {
         $user = $request->user();
 
+        if ($user->isDeactivated()) {
+            $user->currentAccessToken()->delete();
+            return new JsonResponse(['message' => 'User is deactivated.'], 403);
+        }
+
         // Give the app a tiny 10s grace period to swap tokens. This is only necessary because
         // sanctum does not have proper refresh tokens, and implementing proper oauth would be
         // challenging given that our customers are unlikely to be able to generate and manage

@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class UserUpdateTest extends TestCase
 {
@@ -439,5 +440,19 @@ class UserUpdateTest extends TestCase
         $this->withHeader('Authorization', "Bearer $token")
             ->put("/api/v1/users/$user->id_bigint", $data)
             ->assertStatus(204);
+    }
+
+    public function testUpdatePasswordRevokesTokens()
+    {
+        $adminToken = $this->createAdminUser()->createToken('test')->plainTextToken;
+        $user = $this->createServiceBodyAdminUser();
+        $user->createToken('test');
+
+        $this->withHeader('Authorization', "Bearer $adminToken")
+            ->put("/api/v1/users/$user->id_bigint", $this->toPayload($user))
+            ->assertStatus(204);
+
+        $this->assertEquals(0, $user->tokens()->count());
+        $this->assertNotNull(PersonalAccessToken::findToken($adminToken));
     }
 }
