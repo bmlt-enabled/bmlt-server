@@ -45,7 +45,7 @@
     "@bmlt-enabled/svelte-spa-router": "^5.0.7",
     "@felte/validator-yup": "^1.1.4",
     "@googlemaps/js-api-loader": "^2.0.2",
-    "bmlt-server-client": "^2.0.8",
+    "bmlt-server-client": "^2.1.0",
     "felte": "^1.3.0",
     "flowbite-svelte": "^1.28.0",
     "flowbite-svelte-icons": "^3.0.0",

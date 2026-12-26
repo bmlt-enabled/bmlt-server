@@ -24,6 +24,7 @@ import {
   type ServiceBodyPartialUpdate,
   type ServiceBodyUpdate,
   type Token,
+  type TooManyRequestsError,
   type User,
   type UserCreate,
   type UserPartialUpdate,
@@ -82,6 +83,7 @@ type AuthorizationErrorHandler = (error: AuthorizationError) => void;
 type NotFoundErrorHandler = (error: NotFoundError) => void;
 type ConflictErrorHandler = (error: ConflictError) => void;
 type ValidationErrorHandler = (error: ValidationError) => void;
+type TooManyRequestsErrorHandler = (error: TooManyRequestsError) => void;
 type ServerErrorHandler = (error: ResponseError) => void;
 type NetworkErrorHandler = () => void;
 type GenericErrorHandler = (error: Error, innerError?: Error) => void;
@@ -91,6 +93,7 @@ type ErrorHandlers = {
   handleNotFoundError?: NotFoundErrorHandler;
   handleConflictError?: ConflictErrorHandler;
   handleValidationError?: ValidationErrorHandler;
+  handleTooManyRequestsError?: TooManyRequestsErrorHandler;
   handleServerError?: ServerErrorHandler;
   handleNetworkError?: NetworkErrorHandler;
   handleError?: GenericErrorHandler;
@@ -105,6 +108,7 @@ class ApiClientWrapper {
   private defaultNotFoundErrorHandler: NotFoundErrorHandler | null = null;
   private defaultConflictErrorHandler: ConflictErrorHandler | null = null;
   private defaultValidationErrorHandler: ValidationErrorHandler | null = null;
+  private defaultTooManyRequestsErrorHandler: TooManyRequestsErrorHandler | null = null;
   private defaultServerErrorHandler: ServerErrorHandler | null = null;
   private defaultNetworkErrorHandler: NetworkErrorHandler | null = null;
   private defaultErrorHandler: GenericErrorHandler | null = null;
@@ -146,7 +150,9 @@ class ApiClientWrapper {
     this.defaultAuthenticationErrorHandler = defaultErrorHandlers.handleAuthenticationError ?? this.defaultAuthenticationErrorHandler;
     this.defaultAuthorizationErrorHandler = defaultErrorHandlers.handleAuthorizationError ?? this.defaultAuthorizationErrorHandler;
     this.defaultNotFoundErrorHandler = defaultErrorHandlers.handleNotFoundError ?? this.defaultNotFoundErrorHandler;
+    this.defaultConflictErrorHandler = defaultErrorHandlers.handleConflictError ?? this.defaultConflictErrorHandler;
     this.defaultValidationErrorHandler = defaultErrorHandlers.handleValidationError ?? this.defaultValidationErrorHandler;
+    this.defaultTooManyRequestsErrorHandler = defaultErrorHandlers.handleTooManyRequestsError ?? this.defaultTooManyRequestsErrorHandler;
     this.defaultNetworkErrorHandler = defaultErrorHandlers.handleNetworkError ?? this.defaultNetworkErrorHandler;
     this.defaultServerErrorHandler = defaultErrorHandlers.handleServerError ?? this.defaultServerErrorHandler;
     this.defaultErrorHandler = defaultErrorHandlers.handleError ?? this.defaultErrorHandler;
@@ -346,6 +352,7 @@ class ApiClientWrapper {
     const handleNotFoundError = overrideErrorHandlers?.handleNotFoundError ?? this.defaultNotFoundErrorHandler;
     const handleConflictError = overrideErrorHandlers?.handleConflictError ?? this.defaultConflictErrorHandler;
     const handleValidationError = overrideErrorHandlers?.handleValidationError ?? this.defaultValidationErrorHandler;
+    const handleTooManyRequestsError = overrideErrorHandlers?.handleTooManyRequestsError ?? this.defaultTooManyRequestsErrorHandler;
     const handleNetworkError = overrideErrorHandlers?.handleNetworkError ?? this.defaultNetworkErrorHandler;
     const handleServerError = overrideErrorHandlers?.handleServerError ?? this.defaultServerErrorHandler;
     const handleError = overrideErrorHandlers?.handleError ?? this.defaultErrorHandler;
@@ -373,6 +380,10 @@ class ApiClientWrapper {
 
         if (handleValidationError && responseError.response.status === 422) {
           return handleValidationError(body as ValidationError);
+        }
+
+        if (handleTooManyRequestsError && responseError.response.status === 429) {
+          return handleTooManyRequestsError(body as TooManyRequestsError);
         }
 
         if (handleServerError && responseError.response.status > 499) {

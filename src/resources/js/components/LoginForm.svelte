@@ -9,7 +9,6 @@
   import RootServerApi from '../lib/ServerApi';
   import { translations } from '../stores/localization';
   import { spinner } from '../stores/spinner';
-  import type { ResponseError } from 'bmlt-server-client';
   import type { ApiCredentialsStore } from '../stores/apiCredentials';
 
   interface Props {
@@ -37,11 +36,6 @@
       authenticated();
     },
     onError: async (error) => {
-      if ((error as ResponseError)?.response?.status === 429) {
-        errorMessage = $translations.tooManyLoginAttempts;
-        spinner.hide();
-        return;
-      }
       await RootServerApi.handleErrors(error as Error, {
         handleAuthenticationError: () => {
           errorMessage = $translations.invalidUsernameOrPassword;
@@ -54,6 +48,9 @@
             username: (error?.errors?.username ?? []).join(' '),
             password: (error?.errors?.password ?? []).join(' ')
           });
+        },
+        handleTooManyRequestsError: () => {
+          errorMessage = $translations.tooManyLoginAttempts;
         }
       });
       spinner.hide();
