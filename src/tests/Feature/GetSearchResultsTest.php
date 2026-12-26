@@ -15,6 +15,7 @@ use App\Models\ServiceBody;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class GetSearchResultsTest extends TestCase
@@ -2497,6 +2498,64 @@ class GetSearchResultsTest extends TestCase
         $this->assertFalse(array_key_exists('meetings', $data));
         $this->assertEquals(1, count($data['formats']));
         $this->assertEquals(strval($format1->shared_id_bigint), $data['formats'][0]['id']);
+    }
+
+    #[DataProvider('searchOutputs')]
+    public function testQueryCountDoesNotGrowWithMeetings(string $url)
+    {
+        $format = $this->createFormat1();
+        $createMeeting = fn (int $i) => $this->createMeeting([
+            'formats' => "$format->shared_id_bigint",
+            'service_body_bigint' => $this->createArea("area $i", "area $i", 0)->id_bigint,
+        ]);
+        $countQueries = function () use ($url) {
+            MeetingResource::resetStaticVariables();
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+            $this->get($url)->assertStatus(200);
+            return count(DB::getQueryLog());
+        };
+
+        $createMeeting(1);
+        $countQueries(); // warm any caches
+        $expected = $countQueries();
+        foreach (range(2, 5) as $i) {
+            $createMeeting($i);
+        }
+        $this->assertEquals($expected, $countQueries());
+    }
+
+    public static function searchOutputs(): array
+    {
+        return [
+            'json' => ['/client_interface/json/?switcher=GetSearchResults'],
+            'used formats' => ['/client_interface/json/?switcher=GetSearchResults&get_used_formats=1'],
+            'formats only' => ['/client_interface/json/?switcher=GetSearchResults&get_formats_only=1'],
+            'tsml' => ['/client_interface/tsml/?switcher=GetSearchResults'],
+        ];
+    }
+
+    public function testResultsSpanningChunksAreComplete()
+    {
+        $ids = range(100001, 100501);
+        Meeting::query()->insert(array_map(fn ($id) => array_merge(self::$mainFieldDefaults, ['id_bigint' => $id]), $ids));
+        MeetingData::query()->insert(array_map(fn ($id) => [
+            'meetingid_bigint' => $id,
+            'key' => 'meeting_name',
+            'field_prompt' => 'Meeting Name',
+            'lang_enum' => 'en',
+            'data_string' => "name $id",
+            'visibility' => 0,
+        ], $ids));
+
+        $names = array_map(fn ($id) => "name $id", $ids);
+        $sort = 'switcher=GetSearchResults&sort_keys=id_bigint';
+        $json = $this->get("/client_interface/json/?$sort")->assertStatus(200)->json();
+        $this->assertSame($names, array_column($json, 'meeting_name'));
+        $usedFormats = $this->get("/client_interface/json/?$sort&get_used_formats=1")->assertStatus(200)->json();
+        $this->assertSame($names, array_column($usedFormats['meetings'], 'meeting_name'));
+        $tsml = $this->get("/client_interface/tsml/?$sort")->assertStatus(200)->json();
+        $this->assertSame($names, array_column($tsml, 'name'));
     }
 
     public function testGetFormatsOnlyPrecedence()

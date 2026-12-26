@@ -43,6 +43,7 @@ interface MeetingRepositoryInterface
         bool $published = true,
         bool $eagerServiceBodies = false,
         bool $eagerRootServers = false,
+        bool $eagerData = true,
         ?array $sortKeys = null,
         ?int $pageSize = null,
         ?int $pageNum = null,

@@ -18,8 +18,10 @@ use App\Interfaces\ServiceBodyRepositoryInterface;
 use App\Models\Change;
 use App\Models\Meeting;
 use App\Interfaces\GeocodingRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse as BaseJsonResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
@@ -429,7 +431,9 @@ class SwitcherController extends Controller
             searchString: $searchString,
             suppressPrivateFields: true,
             published: $published,
+            eagerServiceBodies: !$request->has('get_formats_only'),
             eagerRootServers: $isAggregatorMode,
+            eagerData: false,
             sortKeys: $sortKeys,
             pageSize: $pageSize,
             pageNum: $pageNum,
@@ -475,18 +479,33 @@ class SwitcherController extends Controller
             ]);
         } elseif ($request->has('get_used_formats')) {
             return new JsonResponse([
-                'meetings' => MeetingResource::collection($meetings),
+                'meetings' => $this->meetingsToArray($meetings, fn ($chunk) => MeetingResource::collection($chunk)->resolve($request)),
                 'formats' => FormatResource::collection($formats)
             ]);
         }
 
         if ($dataFormat === 'tsml') {
             return new JsonResponse(
-                TsmlMeetingResource::collection($meetings, $formatsById)
+                $this->meetingsToArray($meetings, fn ($chunk) => TsmlMeetingResource::collection($chunk, $formatsById)->all())
             );
         }
 
-        return MeetingResource::collection($meetings)->response();
+        return new JsonResponse(
+            $this->meetingsToArray($meetings, fn ($chunk) => MeetingResource::collection($chunk)->resolve($request))
+        );
+    }
+
+    // Loads the data tables in chunks, so large servers never hold every row in memory at once.
+    private function meetingsToArray(Collection $meetings, callable $toArray): array
+    {
+        $result = [];
+        foreach (EloquentCollection::make($meetings)->chunk(500) as $chunk) {
+            $chunk->load(['data:meetingid_bigint,key,data_string', 'longdata:meetingid_bigint,key,data_blob']);
+            array_push($result, ...array_values($toArray($chunk)));
+            $chunk->each(fn ($meeting) => $meeting->unsetRelation('data')->unsetRelation('longdata'));
+        }
+
+        return $result;
     }
 
     private function getFormats(Request $request): BaseJsonResponse
