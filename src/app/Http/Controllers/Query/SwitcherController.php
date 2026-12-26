@@ -479,24 +479,23 @@ class SwitcherController extends Controller
             ]);
         } elseif ($request->has('get_used_formats')) {
             return new JsonResponse([
-                'meetings' => $this->meetingsToArray($meetings, fn ($chunk) => MeetingResource::collection($chunk)->resolve($request)),
+                'meetings' => $this->meetingsToArrayInChunks($meetings, fn ($chunk) => MeetingResource::collection($chunk)->resolve($request)),
                 'formats' => FormatResource::collection($formats)
             ]);
         }
 
         if ($dataFormat === 'tsml') {
             return new JsonResponse(
-                $this->meetingsToArray($meetings, fn ($chunk) => TsmlMeetingResource::collection($chunk, $formatsById)->all())
+                $this->meetingsToArrayInChunks($meetings, fn ($chunk) => TsmlMeetingResource::collection($chunk, $formatsById)->all())
             );
         }
 
         return new JsonResponse(
-            $this->meetingsToArray($meetings, fn ($chunk) => MeetingResource::collection($chunk)->resolve($request))
+            $this->meetingsToArrayInChunks($meetings, fn ($chunk) => MeetingResource::collection($chunk)->resolve($request))
         );
     }
 
-    // Loads the data tables in chunks, so large servers never hold every row in memory at once.
-    private function meetingsToArray(Collection $meetings, callable $toArray): array
+    private function meetingsToArrayInChunks(Collection $meetings, callable $toArray): array
     {
         $result = [];
         foreach (EloquentCollection::make($meetings)->chunk(500) as $chunk) {
