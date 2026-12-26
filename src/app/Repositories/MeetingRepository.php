@@ -98,11 +98,12 @@ class MeetingRepository implements MeetingRepositoryInterface
         ?bool $published = null,
         bool $eagerServiceBodies = false,
         bool $eagerRootServers = false,
+        bool $eagerData = true,
         ?array $sortKeys = null,
         ?int $pageSize = null,
         ?int $pageNum = null,
     ): Collection {
-        $eagerLoadRelations = ['data', 'longdata'];
+        $eagerLoadRelations = $eagerData ? ['data', 'longdata'] : [];
         if ($eagerServiceBodies) {
             $eagerLoadRelations[] = 'serviceBody';
         }
