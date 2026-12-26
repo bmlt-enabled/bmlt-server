@@ -115,4 +115,16 @@ class TokenTest extends TestCase
                 'message' => 'User is deactivated.'
             ]);
     }
+
+    public function testRefreshAsDeactivated()
+    {
+        $token = $this->createDeactivatedUser()->createToken('test')->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer $token")
+            ->post('/api/v1/auth/refresh')
+            ->assertStatus(403)
+            ->assertJson(['message' => 'User is deactivated.']);
+
+        $this->assertNull(PersonalAccessToken::findToken($token));
+    }
 }

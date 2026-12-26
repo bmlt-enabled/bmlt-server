@@ -1157,6 +1157,19 @@ class GetSearchResultsTest extends TestCase
         $this->assertEquals($meeting->id_bigint, $notSuppressed->first()->id_bigint);
     }
 
+    public function testMeetingKeyEmailContactNotSearchable()
+    {
+        $this->createMeeting(['email_contact' => 'needle@example.com']);
+        foreach (['meeting_key_value', 'meeting_key_value[]'] as $param) {
+            $this->get("/client_interface/json/?switcher=GetSearchResults&meeting_key=email_contact&$param=needle@example.com")
+                ->assertStatus(200)
+                ->assertJsonCount(0);
+        }
+
+        $repo = app(MeetingRepositoryInterface::class);
+        $this->assertCount(1, $repo->getSearchResults(meetingKey: 'email_contact', meetingKeyValue: 'needle@example.com'));
+    }
+
     // meeting_key/meeting_key_value[] - Array Support
     //
     //
@@ -1924,9 +1937,9 @@ class GetSearchResultsTest extends TestCase
                     ->assertStatus(200)
                     ->assertJsonCount(3)
                     ->json());
-                $this->assertEquals(strval($meeting1->id_bigint), $data[0]['id_bigint']);
-                $this->assertEquals(strval($meeting2->id_bigint), $data[1]['id_bigint']);
-                $this->assertEquals(strval($meeting3->id_bigint), $data[2]['id_bigint']);
+                // Private fields must not affect the order, so those fall back to id order
+                $expected = $fieldTemplate->visibility == 1 ? [$meeting3, $meeting2, $meeting1] : [$meeting1, $meeting2, $meeting3];
+                $this->assertEquals(array_map(fn ($m) => strval($m->id_bigint), $expected), $data->pluck('id_bigint')->all());
             } finally {
                 Meeting::query()->delete();
                 MeetingData::query()->whereNot('meetingid_bigint', 0)->delete();
@@ -1947,15 +1960,25 @@ class GetSearchResultsTest extends TestCase
                     ->assertStatus(200)
                     ->assertJsonCount(3)
                     ->json());
-                $this->assertEquals(strval($meeting1->id_bigint), $data[0]['id_bigint']);
-                $this->assertEquals(strval($meeting2->id_bigint), $data[1]['id_bigint']);
-                $this->assertEquals(strval($meeting3->id_bigint), $data[2]['id_bigint']);
+                // Private fields must not affect the order, so those fall back to id order
+                $expected = $fieldTemplate->visibility == 1 ? [$meeting3, $meeting2, $meeting1] : [$meeting1, $meeting2, $meeting3];
+                $this->assertEquals(array_map(fn ($m) => strval($m->id_bigint), $expected), $data->pluck('id_bigint')->all());
             } finally {
                 Meeting::query()->delete();
                 MeetingData::query()->whereNot('meetingid_bigint', 0)->delete();
                 MeetingLongData::query()->whereNot('meetingid_bigint', 0)->delete();
             }
         }
+    }
+
+    public function testSortKeysEmailContactIgnored()
+    {
+        $meeting1 = $this->createMeeting(['email_contact' => 'b@example.com']);
+        $meeting2 = $this->createMeeting(['email_contact' => 'a@example.com']);
+        $data = collect($this->get('/client_interface/json/?switcher=GetSearchResults&sort_keys=email_contact')
+            ->assertStatus(200)
+            ->json());
+        $this->assertEquals([strval($meeting1->id_bigint), strval($meeting2->id_bigint)], $data->pluck('id_bigint')->all());
     }
 
     public function testSortKeysMultipleFields()

@@ -226,7 +226,8 @@ class MeetingRepository implements MeetingRepositoryInterface
             if (empty($meetingKeyValues)) {
                 $meetings = $meetings->whereRaw('1 = 0');
             } elseif (in_array($meetingKey, Meeting::$mainFields)) {
-                if ($meetingKey == 'formats' || $meetingKey == 'latitude' || $meetingKey == 'longitude') {
+                $isPrivateKey = $suppressPrivateFields && $meetingKey == 'email_contact';
+                if ($isPrivateKey || $meetingKey == 'formats' || $meetingKey == 'latitude' || $meetingKey == 'longitude') {
                     $meetings = $meetings->whereRaw('1 = 0');
                 } else {
                     $meetings = $meetings->whereIn($meetingKey, $meetingKeyValues);
@@ -412,14 +413,21 @@ class MeetingRepository implements MeetingRepositoryInterface
             $prefix . (new MeetingLongData())->getTable() => 'data_blob',
         ];
 
+        // Private values must not influence the order, so they sort as if missing.
+        $visibilityClause = $suppressPrivateFields ? 'AND (visibility IS NULL OR visibility <> 1)' : '';
+
         foreach ($sortKeys as $sortKey) {
+            if ($suppressPrivateFields && $sortKey == 'email_contact') {
+                continue;
+            }
+
             if (in_array($sortKey, Meeting::$mainFields)) {
                 $meetings = $meetings->orderBy($sortKey);
                 continue;
             }
 
             foreach ($dataColumns as $table => $column) {
-                $value = "(SELECT $column FROM `$table` WHERE meetingid_bigint = `$mainTable`.id_bigint AND `key` = ? LIMIT 1)";
+                $value = "(SELECT $column FROM `$table` WHERE meetingid_bigint = `$mainTable`.id_bigint AND `key` = ? $visibilityClause LIMIT 1)";
                 $meetings = $meetings
                     ->orderByRaw("$value IS NULL OR $value = ?", [$sortKey, $sortKey, ''])
                     ->orderByRaw($value, [$sortKey]);

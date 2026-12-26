@@ -81,6 +81,7 @@ class UserController extends ResourceController
         $validated = $this->validateForUpdate($request, $user);
         $values = $this->buildValuesArrayForUpdate($request, $user, $validated);
         $this->userRepository->update($user->id_bigint, $values);
+        $this->revokeTokens($request, $user, $values);
         return response()->noContent();
     }
 
@@ -113,6 +114,7 @@ class UserController extends ResourceController
         $validated = $this->validateForUpdate($request, $user);
         $values = $this->buildValuesArrayForUpdate($request, $user, $validated);
         $this->userRepository->update($user->id_bigint, $values);
+        $this->revokeTokens($request, $user, $values);
         return response()->noContent();
     }
 
@@ -125,6 +127,21 @@ class UserController extends ResourceController
         }
         $this->userRepository->delete($user->id_bigint);
         return response()->noContent();
+    }
+
+    private function revokeTokens(Request $request, User $user, array $values): void
+    {
+        $isDeactivated = ($values['user_level_tinyint'] ?? null) == User::USER_LEVEL_DEACTIVATED;
+        if (!$isDeactivated && !isset($values['password_string'])) {
+            return;
+        }
+
+        $tokens = $user->tokens();
+        if (!$isDeactivated && $request->user()->id_bigint == $user->id_bigint) {
+            // stay logged in when changing your own password
+            $tokens->whereKeyNot($request->user()->currentAccessToken()->getKey());
+        }
+        $tokens->delete();
     }
 
     private function validateForUpdate(Request $request, User $user): Collection

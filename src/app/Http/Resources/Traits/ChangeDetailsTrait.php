@@ -69,13 +69,13 @@ trait ChangeDetailsTrait
             $beforeValue = $beforeValues->get($key);
             $afterValue = $afterValues->get($key);
             if (is_array($afterValue)) {
-                $isVisible = $ignoreVisibility || $afterValue['visibility'] !== 1;
+                $isVisible = $ignoreVisibility || (int)($afterValue['visibility'] ?? 0) !== 1;
                 $fieldPrompt = $afterValue['field_prompt'] ?? $fieldName;
                 $afterValue = $afterValue['data_string'] ?? null;
             }
             if (is_array($beforeValue)) {
                 if ($isVisible && !$ignoreVisibility) {
-                    $isVisible = $beforeValue['visibility'] !== 1;
+                    $isVisible = (int)($beforeValue['visibility'] ?? 0) !== 1;
                 }
                 if ($fieldPrompt == $key) {
                     $fieldPrompt = $beforeValue['field_prompt'] ?? $fieldName;

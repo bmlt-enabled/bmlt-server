@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class UserPermissionsTest extends TestCase
@@ -412,5 +413,32 @@ class UserPermissionsTest extends TestCase
         $this->withHeader('Authorization', "Bearer $token")
             ->delete("/api/v1/users/$user->id_bigint")
             ->assertStatus(204);
+    }
+
+    public function testUpdateOwnedAdminAsServiceBodyAdmin()
+    {
+        $user = $this->createServiceBodyAdminUser();
+        $token = $user->createToken('test')->plainTextToken;
+        $admin = $this->createAdminUser();
+        $admin->owner_id_bigint = $user->id_bigint;
+        $admin->save();
+        $oldPasswordHash = $admin->password_string;
+
+        $data = [
+            'username' => $admin->login_string,
+            'password' => 'this is a valid password',
+            'type' => User::USER_TYPE_ADMIN,
+            'displayName' => $admin->name_string,
+            'ownerId' => $user->id_bigint,
+        ];
+        $this->withHeader('Authorization', "Bearer $token")
+            ->put("/api/v1/users/$admin->id_bigint", $data)
+            ->assertStatus(403);
+        $this->withHeader('Authorization', "Bearer $token")
+            ->patch("/api/v1/users/$admin->id_bigint", ['password' => $data['password']])
+            ->assertStatus(403);
+
+        $admin->refresh();
+        $this->assertEquals($oldPasswordHash, $admin->password_string);
     }
 }

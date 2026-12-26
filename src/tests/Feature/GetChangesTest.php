@@ -1007,6 +1007,34 @@ class GetChangesTest extends TestCase
         $this->assertEquals('email_contact was changed.', $response->json()[0]['details']);
     }
 
+    public function testPrivateFieldsMaskedInDetailsWithStringVisibility()
+    {
+        // Changes recorded by the legacy server stored visibility as a string
+        $user = $this->createUser();
+        $cases = [
+            [['contact_phone_1' => '555-1111'], ['contact_phone_1' => '555-2222']],
+            [['contact_phone_1' => '555-1111'], []],
+            [[], ['contact_phone_1' => '555-2222']],
+        ];
+        foreach ($cases as [$beforeValues, $afterValues]) {
+            $change = $this->createChange($beforeValues, $afterValues, $user);
+            foreach (['before_object', 'after_object'] as $column) {
+                $object = unserialize($change->getRawOriginal($column));
+                $dataValues = array_map(
+                    fn ($data) => array_merge($data, ['visibility' => strval($data['visibility'])]),
+                    unserialize($object['data_table_values'])
+                );
+                $object['data_table_values'] = serialize($dataValues);
+                Change::query()->where('id_bigint', $change->id_bigint)->update([$column => serialize($object)]);
+            }
+
+            $response = $this->get('/client_interface/json/?switcher=GetChanges')->assertStatus(200);
+            $response->assertDontSee('555-1111')->assertDontSee('555-2222');
+            $this->assertStringContainsString('was changed.', $response->json()[0]['details']);
+            Change::query()->delete();
+        }
+    }
+
     public function testStartDateFilter()
     {
         $user = $this->createUser();

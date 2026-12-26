@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Change;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class UserPartialUpdateTest extends TestCase
 {
@@ -449,5 +450,45 @@ class UserPartialUpdateTest extends TestCase
             ->assertStatus(204);
 
         $this->assertEmpty(Change::query()->get());
+    }
+
+    public function testPartialUpdateOwnPasswordKeepsOnlyCurrentToken()
+    {
+        $user = $this->createServiceBodyAdminUser();
+        $currentToken = $user->createToken('test')->plainTextToken;
+        $otherToken = $user->createToken('test')->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer $currentToken")
+            ->patch("/api/v1/users/$user->id_bigint", ['password' => 'this is a valid password'])
+            ->assertStatus(204);
+
+        $this->assertNotNull(PersonalAccessToken::findToken($currentToken));
+        $this->assertNull(PersonalAccessToken::findToken($otherToken));
+    }
+
+    public function testPartialUpdateDeactivateRevokesTokens()
+    {
+        $adminToken = $this->createAdminUser()->createToken('test')->plainTextToken;
+        $user = $this->createServiceBodyAdminUser();
+        $user->createToken('test');
+
+        $this->withHeader('Authorization', "Bearer $adminToken")
+            ->patch("/api/v1/users/$user->id_bigint", ['type' => User::USER_TYPE_DEACTIVATED])
+            ->assertStatus(204);
+
+        $this->assertEquals(0, $user->tokens()->count());
+    }
+
+    public function testPartialUpdateWithoutPasswordKeepsTokens()
+    {
+        $adminToken = $this->createAdminUser()->createToken('test')->plainTextToken;
+        $user = $this->createServiceBodyAdminUser();
+        $user->createToken('test');
+
+        $this->withHeader('Authorization', "Bearer $adminToken")
+            ->patch("/api/v1/users/$user->id_bigint", ['displayName' => 'new name'])
+            ->assertStatus(204);
+
+        $this->assertEquals(1, $user->tokens()->count());
     }
 }
