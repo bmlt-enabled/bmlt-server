@@ -345,6 +345,7 @@ export const svTranslations = {
   timeZoneInvalid: 'Invalid time zone',
   timeZoneSelectPlaceholder: 'Choose option (or leave blank to auto-detect from location)',
   timeZoneTitle: 'Time Zone',
+  tooManyLoginAttempts: 'För många inloggningsförsök. Försök igen om en minut.',
   totalRows: 'Total rows (excluding header)',
   trainLinesTitle: 'Train Lines',
   unpublished: 'Unpublished',

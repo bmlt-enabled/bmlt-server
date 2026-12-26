@@ -52,6 +52,15 @@ describe('login page tests', () => {
     expect(screen.getByText('Invalid username or password.')).toBeInTheDocument();
   });
 
+  test('too many login attempts', async () => {
+    const user = userEvent.setup();
+    render(App);
+    await user.type(await screen.findByRole('textbox', { name: 'Username' }), 'throttled');
+    await user.type(screen.getByLabelText('Password'), 'bad-password');
+    await user.click(screen.getByRole('button', { name: 'Log In' }));
+    expect(await screen.findByText('Too many login attempts. Please try again in a minute.')).toBeInTheDocument();
+  });
+
   test('log in with valid username and password for the server administrator, then log out', async () => {
     const user = userEvent.setup();
     render(App);

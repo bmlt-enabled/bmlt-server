@@ -345,6 +345,7 @@ export const itTranslations = {
   timeZoneInvalid: 'Fuso orario non valido',
   timeZoneSelectPlaceholder: "Scegli un'opzione (o lascia vuoto per rilevamento automatico dalla posizione)",
   timeZoneTitle: 'Fuso orario',
+  tooManyLoginAttempts: 'Troppi tentativi di accesso. Riprova tra un minuto.',
   totalRows: 'Righe totali (esclusa intestazione)',
   trainLinesTitle: 'Linee ferroviarie',
   unpublished: 'Non pubblicato',

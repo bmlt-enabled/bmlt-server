@@ -33,6 +33,13 @@ use OpenApi\Attributes as OA;
     ]
 )]
 #[OA\Schema(
+    schema: 'TooManyRequestsError',
+    required: ['message'],
+    properties: [
+        new OA\Property(property: 'message', type: 'string', example: 'Too many login attempts. Please try again later.'),
+    ]
+)]
+#[OA\Schema(
     schema: 'ValidationError',
     required: ['message', 'errors'],
     properties: [

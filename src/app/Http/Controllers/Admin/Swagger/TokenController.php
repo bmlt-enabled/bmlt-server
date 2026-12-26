@@ -40,6 +40,7 @@ class TokenController extends Controller
             new OA\Response(response: 401, description: 'Returns when credentials are incorrect.', content: new OA\JsonContent(ref: '#/components/schemas/AuthenticationError')),
             new OA\Response(response: 403, description: 'Returns when unauthorized.', content: new OA\JsonContent(ref: '#/components/schemas/AuthorizationError')),
             new OA\Response(response: 422, description: 'Validation error.', content: new OA\JsonContent(ref: '#/components/schemas/ValidationError')),
+            new OA\Response(response: 429, description: 'Returns when there have been too many failed login attempts.', content: new OA\JsonContent(ref: '#/components/schemas/TooManyRequestsError')),
         ]
     )]
     private function token()

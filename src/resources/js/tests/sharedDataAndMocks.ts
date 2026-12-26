@@ -757,6 +757,9 @@ function makeResponse(msg: string, status: number, statusText: string): Response
 async function mockAuthToken(authTokenRequest: { tokenCredentials: { username: string; password: string } }): Promise<Token> {
   const n = authTokenRequest.tokenCredentials.username;
   const p = authTokenRequest.tokenCredentials.password;
+  if (n === 'throttled') {
+    throw new ResponseError(makeResponse('Too many login attempts. Please try again later.', 429, 'Too Many Requests'), 'Response returned an error code');
+  }
   for (let i = 0; i < allUsersAndPasswords.length; i++) {
     if (allUsersAndPasswords[i].user.username === n && allUsersAndPasswords[i].password === p) {
       if (allUsersAndPasswords[i].user.type === 'deactivated') {

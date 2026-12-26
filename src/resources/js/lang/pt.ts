@@ -345,6 +345,7 @@ export const ptTranslations = {
   timeZoneInvalid: 'Fuso horário inválido',
   timeZoneSelectPlaceholder: 'Escolha a opção (ou deixe em branco para detectar automaticamente a partir da localização)',
   timeZoneTitle: 'Fuso Horário',
+  tooManyLoginAttempts: 'Muitas tentativas de login. Tente novamente em um minuto.',
   totalRows: 'Total de linhas (excluindo cabeçalho)',
   trainLinesTitle: 'Linhas de metrô',
   unpublished: 'Não publicado',

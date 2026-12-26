@@ -345,6 +345,7 @@ export const frTranslations = {
   timeZoneInvalid: 'Fuseau horaire non valide',
   timeZoneSelectPlaceholder: "Choisissez une option (ou laissez le champ vide pour une détection automatique à partir de l'emplacement)",
   timeZoneTitle: 'Fuseau horaire',
+  tooManyLoginAttempts: 'Trop de tentatives de connexion. Veuillez réessayer dans une minute.',
   totalRows: 'Nombre total de lignes (hors en-tête)',
   trainLinesTitle: 'Lignes de train',
   unpublished: 'Non publié',

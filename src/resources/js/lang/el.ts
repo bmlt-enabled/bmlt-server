@@ -346,6 +346,7 @@ export const elTranslations = {
   timeZoneInvalid: 'Μη έγκυρη ζώνη ώρας',
   timeZoneSelectPlaceholder: 'Επιλέξτε (ή αφήστε το κενό για αυτόματη ανίχνευση από την τοποθεσία σας)',
   timeZoneTitle: 'Ζώνη ώρας',
+  tooManyLoginAttempts: 'Πάρα πολλές προσπάθειες σύνδεσης. Δοκιμάστε ξανά σε ένα λεπτό.',
   totalRows: 'Σύνολο γραμμών (χωρίς την επικεφαλίδα)',
   trainLinesTitle: 'Στάση μετρό/ηλεκτρικού/τραμ',
   unpublished: 'Μη δημοσιευμένες ομάδες',

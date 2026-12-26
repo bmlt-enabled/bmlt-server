@@ -345,6 +345,7 @@ export const enTranslations = {
   timeZoneInvalid: 'Invalid time zone',
   timeZoneSelectPlaceholder: 'Choose option (or leave blank to auto-detect from location)',
   timeZoneTitle: 'Time Zone',
+  tooManyLoginAttempts: 'Too many login attempts. Please try again in a minute.',
   totalRows: 'Total rows (excluding header)',
   trainLinesTitle: 'Train Lines',
   unpublished: 'Unpublished',

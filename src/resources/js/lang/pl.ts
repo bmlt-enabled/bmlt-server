@@ -345,6 +345,7 @@ export const plTranslations = {
   timeZoneInvalid: 'Invalid time zone',
   timeZoneSelectPlaceholder: 'Choose option (or leave blank to auto-detect from location)',
   timeZoneTitle: 'Time Zone',
+  tooManyLoginAttempts: 'Zbyt wiele prób logowania. Spróbuj ponownie za minutę.',
   totalRows: 'Total rows (excluding header)',
   trainLinesTitle: 'Train Lines',
   unpublished: 'Unpublished',

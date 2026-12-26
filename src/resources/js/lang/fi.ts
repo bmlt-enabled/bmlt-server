@@ -345,6 +345,7 @@ export const fiTranslations = {
   timeZoneInvalid: 'Virheellinen aikavyöhyke',
   timeZoneSelectPlaceholder: 'Valitse vaihtoehto (tai jätä tyhjäksi, jolloin se määritetään sijainnista)',
   timeZoneTitle: 'Aikavyöhyke',
+  tooManyLoginAttempts: 'Liian monta kirjautumisyritystä. Yritä uudelleen minuutin kuluttua.',
   totalRows: 'Rivejä yhteensä (ilman otsikkoriviä)',
   trainLinesTitle: 'Junayhteydet',
   unpublished: 'Julkaisematon',

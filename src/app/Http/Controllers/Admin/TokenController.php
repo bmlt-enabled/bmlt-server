@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\JsonResponse;
 use App\Interfaces\UserRepositoryInterface;
+use App\LoginThrottle;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -27,7 +28,12 @@ class TokenController extends Controller
 
     public function token(Request $request)
     {
-        $request->validate(['username' => 'required', 'password' => 'required']);
+        $request->validate(['username' => 'required|string', 'password' => 'required|string']);
+
+        $throttle = new LoginThrottle($request->username, $request->ip());
+        if ($seconds = $throttle->secondsUntilAllowed()) {
+            return new JsonResponse(['message' => 'Too many login attempts. Please try again later.'], 429, ['Retry-After' => $seconds]);
+        }
 
         $success = false;
         $user = $this->userRepository->getByUsername($request->username);
@@ -37,12 +43,16 @@ class TokenController extends Controller
                 $this->userRepository->updatePassword($user->id_bigint, $request->password);
             }
         } else {
-            Hash::check($request->password, '');
+            // Take as long as a real check, so that timing doesn't reveal which usernames exist
+            Hash::make($request->password);
         }
 
         if (!$success) {
+            $throttle->recordFailure();
             return new JsonResponse(['message' => 'The provided credentials are incorrect.'], 401);
         }
+
+        $throttle->recordSuccess();
 
         if ($user->isDeactivated()) {
             return new JsonResponse(['message' => 'User is deactivated.'], 403);

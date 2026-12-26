@@ -291,6 +291,7 @@ export const deTranslations = {
   timeZoneInvalid: 'Ungültige Zeitzone',
   timeZoneSelectPlaceholder: 'Option auswählen (oder leer lassen, um die automatische Erkennung anhand des Standorts zu aktivieren)',
   timeZoneTitle: 'Zeitzone',
+  tooManyLoginAttempts: 'Zu viele Anmeldeversuche. Bitte versuchen Sie es in einer Minute erneut.',
   totalRows: 'Total rows (excluding header)', // TODO: Translate
   trainLinesTitle: 'Zuglinien',
   unpublished: 'Unveröffentlicht',

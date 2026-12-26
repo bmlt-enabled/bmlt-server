@@ -345,6 +345,7 @@ export const daTranslations = {
   timeZoneInvalid: 'Ugyldig tidszone',
   timeZoneSelectPlaceholder: 'Vælg muligheder (eller efterlad blank for automatisk valg udfra lokation)',
   timeZoneTitle: 'Tidszone',
+  tooManyLoginAttempts: 'For mange loginforsøg. Prøv igen om et minut.',
   totalRows: 'Rækker i alt (uden overskrift)',
   trainLinesTitle: 'Tog linjer',
   unpublished: 'Ikke udgivet/offentliggjort',
