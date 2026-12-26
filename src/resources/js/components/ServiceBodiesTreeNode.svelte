@@ -40,8 +40,7 @@
         <button
           type="button"
           onclick={toggleExpansion}
-          class="arrow font-mono text-lg leading-6 text-black dark:text-white"
-          class:arrowDown={tree.expanded}
+          class={['arrow font-mono text-lg leading-6 text-black dark:text-white', { arrowDown: tree.expanded }]}
           aria-expanded={tree.expanded}
           aria-label="Toggle node"
         ></button>
@@ -74,5 +73,9 @@
     content: var(--tw-content);
     display: inline-block;
     cursor: pointer;
+  }
+
+  .arrowDown::before {
+    --tw-content: '−';
   }
 </style>

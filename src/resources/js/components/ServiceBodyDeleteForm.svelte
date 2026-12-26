@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { Button, Checkbox, Helper, P, Alert } from 'flowbite-svelte';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { validator } from '@felte/validator-yup';
   import * as yup from 'yup';
 
@@ -60,7 +61,7 @@
   });
 </script>
 
-<form use:form>
+<form {@attach fromAction(form)}>
   <div>
     <P class="mb-5">{$translations.confirmDeleteServiceBody}</P>
     <P class="mb-5 font-semibold">{deleteServiceBody.name}</P>

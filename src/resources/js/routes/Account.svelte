@@ -2,6 +2,7 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { Button, Helper, Input, Label, Listgroup } from 'flowbite-svelte';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
 
   import { validator } from '@felte/validator-yup';
   import * as yup from 'yup';
@@ -176,7 +177,7 @@
 
 <div class="mx-auto max-w-3xl p-2">
   <h2 class="mb-4 text-center text-xl font-semibold dark:text-white">{$translations.accountSettingsTitle}</h2>
-  <form use:form>
+  <form {@attach fromAction(form)}>
     <div class="md grid gap-4">
       <div class="md">
         <Label for="displayName" class="mb-2">{$translations.nameTitle}</Label>

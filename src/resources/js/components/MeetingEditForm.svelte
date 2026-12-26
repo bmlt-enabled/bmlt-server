@@ -2,6 +2,7 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { validator } from '@felte/validator-yup';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { Button, Checkbox, Hr, Label, Input, Helper, Select, MultiSelect, Badge, Spinner, Textarea, Tooltip } from 'flowbite-svelte';
   import { LockOutline } from 'flowbite-svelte-icons';
   import * as yup from 'yup';
@@ -1357,7 +1358,7 @@
   {/if}
 {/snippet}
 
-<form use:form>
+<form {@attach fromAction(form)}>
   <BasicTabs
     {tabs}
     {errorTabs}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { validator } from '@felte/validator-yup';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { Button, Helper, Input, Label, Select, Checkbox, Textarea } from 'flowbite-svelte';
   import * as yup from 'yup';
   import TagInput from './TagInput.svelte';
@@ -169,7 +170,7 @@
   });
 </script>
 
-<form use:form>
+<form {@attach fromAction(form)}>
   <div class="space-y-6">
     <!-- General Settings Section -->
     <div class="rounded-lg border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">

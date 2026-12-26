@@ -1,3 +1,9 @@
+## 4.3.1 (UNRELEASED)
+* Changing a user's password, or deactivating a user, now logs that user out everywhere else.
+* Deactivated users can no longer refresh a login token.
+* Limited repeated failed logins. After 5 failed attempts in a minute, wait a minute before trying again.
+* Service body administrators can no longer edit a server administrator's account.
+
 ## 4.3.0 (December 6, 2026)
 * Updated Italian translations.
 * Prevented setting a service body's parent to itself or one of its children.

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { validator } from '@felte/validator-yup';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { Badge, Button, Helper, Input, Label, MultiSelect, Select, Textarea } from 'flowbite-svelte';
   import * as yup from 'yup';
 
@@ -190,7 +191,7 @@
   });
 </script>
 
-<form use:form>
+<form {@attach fromAction(form)}>
   {#if selectedServiceBody?.id}
     <div class="mb-4 flex items-center justify-between pr-8 text-sm">
       <div class="ml-auto text-gray-700 dark:text-gray-300">
