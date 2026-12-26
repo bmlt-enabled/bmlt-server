@@ -345,6 +345,7 @@ export const faTranslations = {
   timeZoneInvalid: 'منطقه زمانی نامعتبر',
   timeZoneSelectPlaceholder: 'گزینه را انتخاب کنید (یا برای تشخیص خودکار از موقعیت مکانی، خالی بگذارید)',
   timeZoneTitle: 'منطقه زمانی',
+  tooManyLoginAttempts: 'تعداد تلاش‌های ورود بیش از حد مجاز است. لطفاً یک دقیقه دیگر دوباره امتحان کنید.',
   totalRows: 'مجموع ردیف‌ها (به استثنای سربرگ)',
   trainLinesTitle: 'خطوط قطار',
   unpublished: 'منتشر نشده',

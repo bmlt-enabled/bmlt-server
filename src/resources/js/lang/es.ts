@@ -345,6 +345,7 @@ export const esTranslations = {
   timeZoneInvalid: 'Zona horaria inválida',
   timeZoneSelectPlaceholder: 'Seleccione una opción (o déjelo en blanco para que se detecte automáticamente desde la ubicación).',
   timeZoneTitle: 'Zona horaria',
+  tooManyLoginAttempts: 'Demasiados intentos de inicio de sesión. Inténtelo de nuevo en un minuto.',
   totalRows: 'Total de filas (excluyendo el encabezado)',
   trainLinesTitle: 'Líneas de tren/metro',
   unpublished: 'No publicado',

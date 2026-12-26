@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\UserInterfaceController;
 use App\Interfaces\ServiceBodyRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
+use App\LoginThrottle;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,9 +49,21 @@ class LegacyAdminController extends Controller
         $request->session()->invalidate();
         $username = $request->input('c_comdef_admin_login');
         $password = $request->input('c_comdef_admin_password');
+        if (!is_string($username) || !is_string($password)) {
+            return $this->badCredentialsResponse($request);
+        }
+
+        $throttle = new LoginThrottle($username, $request->ip());
+        if ($throttle->secondsUntilAllowed()) {
+            return $this->badCredentialsResponse($request);
+        }
+
         $credentials = ['login_string' => $username, 'password' => $password];
         $success = Auth::attempt($credentials);
-        if ($success) {
+        if (!$success) {
+            $throttle->recordFailure();
+        } else {
+            $throttle->recordSuccess();
             if (Hash::needsRehash($request->user()->password_string)) {
                 $this->userRepository->updatePassword($request->user()->id_bigint, $password);
             }

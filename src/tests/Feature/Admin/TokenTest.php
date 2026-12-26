@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class TokenTest extends TestCase
@@ -126,5 +127,62 @@ class TokenTest extends TestCase
             ->assertJson(['message' => 'User is deactivated.']);
 
         $this->assertNull(PersonalAccessToken::findToken($token));
+    }
+
+    private function login(string $username, string $password, string $ip = '10.0.0.1')
+    {
+        return $this->withServerVariables(['REMOTE_ADDR' => $ip])
+            ->post('/api/v1/auth/token', ['username' => $username, 'password' => $password]);
+    }
+
+    public function testLoginThrottledByUsernameAndIp()
+    {
+        $user = $this->createAdminUser();
+        for ($i = 0; $i < 5; $i++) {
+            $this->login($user->login_string, 'wrong')->assertStatus(401);
+        }
+
+        // even the right password is refused, and changing the case doesn't help
+        $this->login($user->login_string, $this->userPassword)->assertStatus(429)->assertHeader('Retry-After');
+        $this->login(strtoupper($user->login_string), $this->userPassword)->assertStatus(429);
+
+        // other addresses are unaffected, and the limit expires
+        $this->login($user->login_string, $this->userPassword, '10.0.0.2')->assertStatus(200);
+        $this->travel(61)->seconds();
+        $this->login($user->login_string, $this->userPassword)->assertStatus(200);
+    }
+
+    public function testLoginThrottledByUsernameAcrossIps()
+    {
+        $user = $this->createAdminUser();
+        for ($i = 1; $i <= 30; $i++) {
+            $this->login($user->login_string, 'wrong', "10.0.1.$i")->assertStatus(401);
+        }
+        $this->login($user->login_string, $this->userPassword, '10.0.2.1')->assertStatus(429);
+    }
+
+    public function testLoginThrottledForUnknownUsername()
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->login('nobody', 'wrong')->assertStatus(401);
+        }
+        $this->login('nobody', 'wrong')->assertStatus(429);
+    }
+
+    public function testLoginSuccessResetsThrottle()
+    {
+        $user = $this->createAdminUser();
+        for ($round = 0; $round < 2; $round++) {
+            for ($i = 0; $i < 4; $i++) {
+                $this->login($user->login_string, 'wrong')->assertStatus(401);
+            }
+            $this->login($user->login_string, $this->userPassword)->assertStatus(200);
+        }
+    }
+
+    public function testLoginHashesPasswordForUnknownUsername()
+    {
+        Hash::shouldReceive('make')->once()->with('wrong');
+        $this->login('nobody', 'wrong')->assertStatus(401);
     }
 }

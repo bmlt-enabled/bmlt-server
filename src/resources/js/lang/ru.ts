@@ -345,6 +345,7 @@ export const ruTranslations = {
   timeZoneInvalid: 'Invalid time zone',
   timeZoneSelectPlaceholder: 'Choose option (or leave blank to auto-detect from location)',
   timeZoneTitle: 'Time Zone',
+  tooManyLoginAttempts: 'Слишком много попыток входа. Повторите попытку через минуту.',
   totalRows: 'Total rows (excluding header)',
   trainLinesTitle: 'Train Lines',
   unpublished: 'Unpublished',

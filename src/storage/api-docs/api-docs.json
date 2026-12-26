@@ -1961,6 +1961,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Returns when there have been too many failed login attempts.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TooManyRequestsError"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2502,6 +2512,18 @@
                     "message": {
                         "type": "string",
                         "example": "Conflict Error"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "TooManyRequestsError": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Too many login attempts. Please try again later."
                     }
                 },
                 "required": [

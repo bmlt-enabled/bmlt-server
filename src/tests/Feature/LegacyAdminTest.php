@@ -420,4 +420,18 @@ class LegacyAdminTest extends TestCase
         $this->assertNotEmpty($user->password_string);
         $this->assertNotEquals($oldPasswordhash, $user->password_string);
     }
+
+    public function testLoginThrottled()
+    {
+        $user = $this->createServiceBodyAdmin();
+        $url = '/local_server/server_admin/json.php';
+        $data = ['admin_action' => 'login', 'c_comdef_admin_login' => $user->login_string];
+        for ($i = 0; $i < 5; $i++) {
+            $this->post($url, $data + ['c_comdef_admin_password' => $this->badPassword])->assertContent('NOT AUTHORIZED');
+        }
+        $this->post($url, $data + ['c_comdef_admin_password' => $this->goodPassword])->assertContent('NOT AUTHORIZED');
+
+        $this->travel(61)->seconds();
+        $this->post($url, $data + ['c_comdef_admin_password' => $this->goodPassword])->assertContent('OK');
+    }
 }
