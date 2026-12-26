@@ -1,6 +1,7 @@
 <script lang="ts">
   import { validator } from '@felte/validator-yup';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { Button, Helper, Input, Label, Select } from 'flowbite-svelte';
   import * as yup from 'yup';
 
@@ -132,7 +133,7 @@
   });
 </script>
 
-<form use:form>
+<form {@attach fromAction(form)}>
   {#if selectedUser?.lastLoginAt || selectedUser?.id}
     <div class="mb-4 flex items-center justify-between pr-8 text-sm">
       {#if selectedUser?.lastLoginAt}

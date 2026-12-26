@@ -1,6 +1,7 @@
 <script lang="ts">
   import { validator } from '@felte/validator-yup';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { Button, Helper, Input, Label, Select } from 'flowbite-svelte';
   import BasicAccordion from './BasicAccordion.svelte';
   import * as yup from 'yup';
@@ -260,7 +261,7 @@
   });
 </script>
 
-<form use:form>
+<form {@attach fromAction(form)}>
   <div class="grid gap-4 md:grid-cols-2">
     {#if selectedFormat?.id}
       <div class="text-gray-700 md:col-span-2 dark:text-gray-300">

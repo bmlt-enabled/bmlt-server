@@ -1,6 +1,7 @@
 <script lang="ts">
   import { validator } from '@felte/validator-yup';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { Button, Helper, Input, Label, P, Select } from 'flowbite-svelte';
   import * as yup from 'yup';
 
@@ -77,7 +78,7 @@
   </div>
   <div class="w-full rounded-lg bg-white shadow sm:max-w-md md:mt-0 xl:p-0 dark:border dark:border-gray-700 dark:bg-gray-800">
     <div class="m-8">
-      <form use:form>
+      <form {@attach fromAction(form)}>
         <div class="mb-4">
           <Label for="username" class="mb-2">{$translations.usernameTitle}</Label>
           <Input type="text" name="username" id="username" onInput={() => (errorMessage = '')} />

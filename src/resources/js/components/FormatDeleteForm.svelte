@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, Checkbox, Helper, P } from 'flowbite-svelte';
   import { createForm } from 'felte';
+  import { fromAction } from 'svelte/attachments';
   import { validator } from '@felte/validator-yup';
   import * as yup from 'yup';
 
@@ -50,7 +51,7 @@
   });
 </script>
 
-<form use:form>
+<form {@attach fromAction(form)}>
   <div>
     <P class="mb-5">{$translations.confirmDeleteFormat}</P>
     <P class="mb-5">{formatName}</P>
