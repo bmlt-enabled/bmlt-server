@@ -42,6 +42,7 @@ class MeetingsController extends Controller
             new OA\Parameter(ref: '#/components/parameters/SemSortResultsByDistance'),
             new OA\Parameter(ref: '#/components/parameters/SemMeetingKeyFilter'),
             new OA\Parameter(ref: '#/components/parameters/SemMeetingKeyValue'),
+            new OA\Parameter(ref: '#/components/parameters/SemMeetingKeyValues'),
             new OA\Parameter(ref: '#/components/parameters/SemDataFieldKey'),
             new OA\Parameter(ref: '#/components/parameters/SemSortKeys'),
             new OA\Parameter(ref: '#/components/parameters/SemSortKey'),
@@ -54,23 +55,35 @@ class MeetingsController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Meeting search results. May be a bare array of meetings, an array of formats when `get_formats_only=1`, or a `{meetings, formats}` envelope when `get_used_formats=1`.',
+                description: 'Meeting search results. May be a bare array of meetings, a `{formats}` envelope when `get_formats_only=1`, or a `{meetings, formats}` envelope when `get_used_formats=1`.',
                 content: new OA\JsonContent(
                     oneOf: [
                         new OA\Schema(type: 'array', items: new OA\Items(ref: '#/components/schemas/SemanticMeeting')),
-                        new OA\Schema(type: 'array', items: new OA\Items(ref: '#/components/schemas/SemanticFormat')),
+                        // Must precede the {formats} schema: generated clients take the first match.
                         new OA\Schema(
                             type: 'object',
+                            required: ['meetings', 'formats'],
                             properties: [
                                 new OA\Property(property: 'meetings', type: 'array', items: new OA\Items(ref: '#/components/schemas/SemanticMeeting')),
                                 new OA\Property(property: 'formats', type: 'array', items: new OA\Items(ref: '#/components/schemas/SemanticFormat')),
                             ]
                         ),
+                        new OA\Schema(
+                            type: 'object',
+                            required: ['formats'],
+                            properties: [
+                                new OA\Property(property: 'formats', type: 'array', items: new OA\Items(ref: '#/components/schemas/SemanticFormat')),
+                            ],
+                            additionalProperties: false
+                        ),
                     ]
                 )
             ),
             new OA\Response(response: 400, ref: '#/components/responses/SemBadRequest'),
+            new OA\Response(response: 422, ref: '#/components/responses/SemUnprocessable'),
             new OA\Response(response: 500, ref: '#/components/responses/SemServerError'),
+            new OA\Response(response: 502, ref: '#/components/responses/SemBadGateway'),
+            new OA\Response(response: 503, ref: '#/components/responses/SemServiceUnavailable'),
         ]
     )]
     public function getSearchResults()
@@ -94,6 +107,7 @@ class MeetingsController extends Controller
                 description: 'List of meeting changes',
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/SemanticMeetingChange'))
             ),
+            new OA\Response(response: 422, ref: '#/components/responses/SemUnprocessable'),
         ]
     )]
     public function getChanges()

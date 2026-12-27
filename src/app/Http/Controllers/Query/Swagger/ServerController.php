@@ -14,7 +14,7 @@ class ServerController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Server metadata such as version, language, semantic admin URL, etc.",
+                description: "Server metadata such as version, language and geocoding settings.",
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/SemanticServerInfo'))
             ),
         ]
@@ -31,15 +31,18 @@ class ServerController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Bounding box for the area covered by this server's meetings",
+                description: "Single-element array holding the bounding box for the area covered by this server's meetings",
                 content: new OA\JsonContent(
-                    type: 'object',
-                    properties: [
-                        new OA\Property(property: 'nw_corner_longitude', type: 'number', format: 'float'),
-                        new OA\Property(property: 'nw_corner_latitude', type: 'number', format: 'float'),
-                        new OA\Property(property: 'se_corner_longitude', type: 'number', format: 'float'),
-                        new OA\Property(property: 'se_corner_latitude', type: 'number', format: 'float'),
-                    ]
+                    type: 'array',
+                    items: new OA\Items(
+                        type: 'object',
+                        properties: [
+                            new OA\Property(property: 'nw_corner_longitude', type: 'string'),
+                            new OA\Property(property: 'nw_corner_latitude', type: 'string'),
+                            new OA\Property(property: 'se_corner_longitude', type: 'string'),
+                            new OA\Property(property: 'se_corner_latitude', type: 'string'),
+                        ]
+                    )
                 )
             ),
         ]

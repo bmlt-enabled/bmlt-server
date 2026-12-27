@@ -85,7 +85,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "List of distinct values with usage counts",
+                        "description": "List of distinct values and the meetings that use them. Each item has two properties: `ids`, and one named after the requested `meeting_key` that holds the value (e.g. `{\"location_municipality\": \"Boston\", \"ids\": \"1,2\"}`). Empty values are returned as `NULL`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -94,11 +94,15 @@
                                         "type": "object",
                                         "properties": {
                                             "ids": {
-                                                "type": "string"
-                                            },
-                                            "meeting_key_value": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "description": "Comma-separated meeting IDs."
                                             }
+                                        },
+                                        "required": [
+                                            "ids"
+                                        ],
+                                        "additionalProperties": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -123,6 +127,19 @@
                         "$ref": "#/components/parameters/SemLangEnum"
                     },
                     {
+                        "name": "lang_enum[]",
+                        "in": "query",
+                        "description": "Return formats in several languages, one parameter per language code (e.g. `lang_enum[]=en&lang_enum[]=es`). Use instead of `lang_enum`.",
+                        "style": "form",
+                        "explode": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
                         "$ref": "#/components/parameters/SemShowAll"
                     },
                     {
@@ -135,13 +152,20 @@
                         }
                     },
                     {
-                        "name": "key_strings",
+                        "name": "key_strings[]",
                         "in": "query",
-                        "description": "Format key strings to filter by. Comma-separated.",
+                        "description": "Format key strings to filter by, one parameter per key (e.g. `key_strings[]=O&key_strings[]=C`). Comma-separated values are not supported.",
+                        "style": "form",
+                        "explode": true,
                         "schema": {
-                            "type": "string",
-                            "example": "O,C"
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
                         }
+                    },
+                    {
+                        "$ref": "#/components/parameters/SemRootServerIds"
                     }
                 ],
                 "responses": {
@@ -258,6 +282,9 @@
                         "$ref": "#/components/parameters/SemMeetingKeyValue"
                     },
                     {
+                        "$ref": "#/components/parameters/SemMeetingKeyValues"
+                    },
+                    {
                         "$ref": "#/components/parameters/SemDataFieldKey"
                     },
                     {
@@ -284,7 +311,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Meeting search results. May be a bare array of meetings, an array of formats when `get_formats_only=1`, or a `{meetings, formats}` envelope when `get_used_formats=1`.",
+                        "description": "Meeting search results. May be a bare array of meetings, a `{formats}` envelope when `get_formats_only=1`, or a `{meetings, formats}` envelope when `get_used_formats=1`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -293,12 +320,6 @@
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/components/schemas/SemanticMeeting"
-                                            }
-                                        },
-                                        {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/SemanticFormat"
                                             }
                                         },
                                         {
@@ -316,7 +337,26 @@
                                                         "$ref": "#/components/schemas/SemanticFormat"
                                                     }
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "meetings",
+                                                "formats"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "formats": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/SemanticFormat"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "formats"
+                                            ],
+                                            "additionalProperties": false
                                         }
                                     ]
                                 }
@@ -326,8 +366,17 @@
                     "400": {
                         "$ref": "#/components/responses/SemBadRequest"
                     },
+                    "422": {
+                        "$ref": "#/components/responses/SemUnprocessable"
+                    },
                     "500": {
                         "$ref": "#/components/responses/SemServerError"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/SemBadGateway"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/SemServiceUnavailable"
                     }
                 }
             }
@@ -388,6 +437,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/SemUnprocessable"
                     }
                 }
             }
@@ -401,7 +453,7 @@
                 "operationId": "getSemanticServerInfo",
                 "responses": {
                     "200": {
-                        "description": "Server metadata such as version, language, semantic admin URL, etc.",
+                        "description": "Server metadata such as version, language and geocoding settings.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -425,27 +477,26 @@
                 "operationId": "getCoverageArea",
                 "responses": {
                     "200": {
-                        "description": "Bounding box for the area covered by this server's meetings",
+                        "description": "Single-element array holding the bounding box for the area covered by this server's meetings",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "nw_corner_longitude": {
-                                            "type": "number",
-                                            "format": "float"
-                                        },
-                                        "nw_corner_latitude": {
-                                            "type": "number",
-                                            "format": "float"
-                                        },
-                                        "se_corner_longitude": {
-                                            "type": "number",
-                                            "format": "float"
-                                        },
-                                        "se_corner_latitude": {
-                                            "type": "number",
-                                            "format": "float"
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "nw_corner_longitude": {
+                                                "type": "string"
+                                            },
+                                            "nw_corner_latitude": {
+                                                "type": "string"
+                                            },
+                                            "se_corner_longitude": {
+                                                "type": "string"
+                                            },
+                                            "se_corner_latitude": {
+                                                "type": "string"
+                                            }
                                         }
                                     }
                                 }
@@ -480,6 +531,9 @@
                                 "1"
                             ]
                         }
+                    },
+                    {
+                        "$ref": "#/components/parameters/SemRootServerIds"
                     }
                 ],
                 "responses": {
@@ -520,6 +574,9 @@
                     "service_body_bigint": {
                         "type": "string"
                     },
+                    "service_body_name": {
+                        "type": "string"
+                    },
                     "weekday_tinyint": {
                         "type": "string",
                         "description": "1=Sunday … 7=Saturday."
@@ -554,11 +611,11 @@
                     },
                     "distance_in_km": {
                         "type": "string",
-                        "description": "Present only when sorting by distance."
+                        "description": "Empty unless the search is geographic."
                     },
                     "distance_in_miles": {
                         "type": "string",
-                        "description": "Present only when sorting by distance."
+                        "description": "Empty unless the search is geographic."
                     },
                     "meeting_name": {
                         "type": "string"
@@ -621,18 +678,28 @@
                         "type": "string"
                     },
                     "root_server_id": {
-                        "type": "string",
+                        "type": "integer",
                         "description": "Aggregator mode only — ID of the root server this meeting came from."
                     },
                     "source_id": {
-                        "type": "string",
+                        "type": "integer",
                         "description": "Aggregator mode only — ID of this meeting on its source root server."
                     },
                     "root_server_uri": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "URL of the root server this meeting came from."
                     },
                     "format_shared_id_list": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Comma-separated format IDs."
+                    },
+                    "published": {
+                        "type": "string",
+                        "description": "`1` if published, `0` if not."
+                    },
+                    "email_contact": {
+                        "type": "string",
+                        "description": "Empty unless authenticated with access to the meeting."
                     }
                 },
                 "additionalProperties": true
@@ -658,17 +725,13 @@
                     "world_id": {
                         "type": "string"
                     },
-                    "meeting_update_url": {
-                        "type": "string",
-                        "description": "URL of the service body's meeting update form."
-                    },
                     "root_server_id": {
-                        "type": "string",
+                        "type": "integer",
                         "description": "Aggregator mode only."
                     },
                     "root_server_uri": {
                         "type": "string",
-                        "description": "Aggregator mode only."
+                        "description": "URL of the root server this format came from."
                     },
                     "format_type_enum": {
                         "type": "string"
@@ -703,12 +766,16 @@
                     "world_id": {
                         "type": "string"
                     },
-                    "root_server_id": {
+                    "meeting_update_url": {
                         "type": "string",
-                        "description": "Aggregator mode only."
+                        "description": "URL of the service body's meeting update form."
                     },
-                    "root_server_uri": {
+                    "contact_email": {
                         "type": "string",
+                        "description": "Present only when the server is configured to include service body email addresses."
+                    },
+                    "root_server_id": {
+                        "type": "integer",
                         "description": "Aggregator mode only."
                     }
                 },
@@ -728,6 +795,9 @@
                         "type": "string",
                         "description": "e.g. comdef_change_type_change, comdef_change_type_new, comdef_change_type_delete."
                     },
+                    "change_id": {
+                        "type": "string"
+                    },
                     "meeting_id": {
                         "type": "string"
                     },
@@ -746,10 +816,27 @@
                     "service_body_name": {
                         "type": "string"
                     },
+                    "meeting_exists": {
+                        "type": "string",
+                        "description": "`1` if the change left a meeting record, `0` if not (e.g. a deletion)."
+                    },
                     "details": {
+                        "type": "string",
+                        "description": "Human-readable description of the change."
+                    },
+                    "json_data": {
                         "type": "object",
-                        "description": "Per-field before/after values for change events.",
-                        "additionalProperties": true
+                        "description": "Meeting field values before and after the change. Empty when neither is available.",
+                        "properties": {
+                            "before": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "after": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
                     }
                 },
                 "additionalProperties": true
@@ -798,12 +885,6 @@
                     "semanticAdmin": {
                         "type": "string"
                     },
-                    "emailEnabled": {
-                        "type": "string"
-                    },
-                    "emailIncludesServiceBodies": {
-                        "type": "string"
-                    },
                     "changesPerMeeting": {
                         "type": "string"
                     },
@@ -818,18 +899,40 @@
                         "description": "Comma-separated list of field keys exposed by this server."
                     },
                     "google_api_key": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null in aggregator mode."
+                    },
+                    "dbVersion": {
+                        "type": "string",
+                        "description": "Name of the last database migration."
+                    },
+                    "dbPrefix": {
                         "type": "string"
                     },
+                    "phpVersion": {
+                        "type": "string"
+                    },
+                    "auto_geocoding_enabled": {
+                        "type": "boolean"
+                    },
+                    "county_auto_geocoding_enabled": {
+                        "type": "boolean"
+                    },
+                    "zip_auto_geocoding_enabled": {
+                        "type": "boolean"
+                    },
+                    "commit": {
+                        "type": "string"
+                    },
+                    "default_closed_status": {
+                        "type": "boolean"
+                    },
                     "aggregator_mode_enabled": {
-                        "description": "`1` / `true` if this server is running in aggregator mode.",
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "boolean"
-                            }
-                        ]
+                        "type": "boolean",
+                        "description": "True if this server is running in aggregator mode."
                     }
                 },
                 "additionalProperties": true
@@ -837,9 +940,19 @@
             "SemanticError": {
                 "type": "object",
                 "properties": {
-                    "error": {
+                    "message": {
                         "type": "string",
-                        "description": "Human-readable error message."
+                        "description": "Human-readable error message. May be empty."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "description": "Validation messages keyed by parameter name. Present only for validation failures.",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
                     }
                 },
                 "additionalProperties": true
@@ -848,6 +961,36 @@
         "responses": {
             "SemBadRequest": {
                 "description": "Bad request — usually a missing required parameter.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/SemanticError"
+                        }
+                    }
+                }
+            },
+            "SemUnprocessable": {
+                "description": "Unprocessable request — a parameter is invalid, or the address could not be geocoded.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/SemanticError"
+                        }
+                    }
+                }
+            },
+            "SemBadGateway": {
+                "description": "The geocoding service returned an unexpected error.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/SemanticError"
+                        }
+                    }
+                }
+            },
+            "SemServiceUnavailable": {
+                "description": "The geocoding service is temporarily unavailable.",
                 "content": {
                     "application/json": {
                         "schema": {
@@ -937,11 +1080,10 @@
             "SemGetUsedFormats": {
                 "name": "get_used_formats",
                 "in": "query",
-                "description": "Set to `1` to also return the formats used by the matched meetings (alters response shape to `{meetings, formats}`).",
+                "description": "Set to `1` to also return the formats used by the matched meetings (alters response shape to `{meetings, formats}`). Any value enables this, including `0`; omit it to disable.",
                 "schema": {
                     "type": "string",
                     "enum": [
-                        "0",
                         "1"
                     ]
                 }
@@ -949,11 +1091,10 @@
             "SemGetFormatsOnly": {
                 "name": "get_formats_only",
                 "in": "query",
-                "description": "Set to `1` to return only the formats and omit the meetings (requires `get_used_formats=1`).",
+                "description": "Set to `1` to return only the formats used by the matched meetings (alters response shape to `{formats}`). Takes precedence over `get_used_formats`. Any value enables this, including `0`; omit it to disable.",
                 "schema": {
                     "type": "string",
                     "enum": [
-                        "0",
                         "1"
                     ]
                 }
@@ -969,7 +1110,7 @@
             "SemStringSearchIsAnAddress": {
                 "name": "StringSearchIsAnAddress",
                 "in": "query",
-                "description": "Set to `1` to interpret `SearchString` as an address to geocode. Requires a Google API key on the server.",
+                "description": "Set to `1` to interpret `SearchString` as an address to geocode. Uses the geocoding provider configured on the server: the BMLT Geo API, or Google, which requires a Google API key.",
                 "schema": {
                     "type": "string",
                     "enum": [
@@ -1145,9 +1286,22 @@
             "SemMeetingKeyValue": {
                 "name": "meeting_key_value",
                 "in": "query",
-                "description": "Value to match against the field named by `meeting_key`.",
+                "description": "Value to match against the field named by `meeting_key`. To match any of several values, use `meeting_key_value[]` instead.",
                 "schema": {
                     "type": "string"
+                }
+            },
+            "SemMeetingKeyValues": {
+                "name": "meeting_key_value[]",
+                "in": "query",
+                "description": "Values to match against the field named by `meeting_key`, one parameter per value (e.g. `meeting_key_value[]=Boston&meeting_key_value[]=Salem`).",
+                "style": "form",
+                "explode": true,
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             },
             "SemDataFieldKey": {
@@ -1204,19 +1358,21 @@
             "SemAdvancedPublished": {
                 "name": "advanced_published",
                 "in": "query",
-                "description": "Published-status filter. Omit to return only published meetings. `0` returns both. `-1` returns only unpublished (requires authentication).",
+                "description": "Published-status filter. `1` (the default) returns only published meetings. `0` returns both. `-1` returns only unpublished.",
                 "schema": {
                     "type": "integer",
                     "enum": [
                         -1,
-                        0
-                    ]
+                        0,
+                        1
+                    ],
+                    "default": 1
                 }
             },
             "SemLangEnum": {
                 "name": "lang_enum",
                 "in": "query",
-                "description": "Language code for translated format names (en, de, fr, es, it, pl, pt, sv, dk, fa).",
+                "description": "Language code for translated format names (da, de, el, en, es, fa, fi, fr, it, pl, pt, ru, sv). Defaults to the server language.",
                 "schema": {
                     "type": "string"
                 }
@@ -1234,11 +1390,16 @@
                 }
             },
             "SemRootServerIds": {
-                "name": "root_server_ids",
+                "name": "root_server_ids[]",
                 "in": "query",
-                "description": "Aggregator mode only. Comma-separated root server IDs. Positive includes, negative excludes.",
+                "description": "Aggregator mode only. Root server IDs, one parameter per ID (e.g. `root_server_ids[]=1&root_server_ids[]=2`). Comma-separated values are not supported. Positive includes, negative excludes.",
+                "style": "form",
+                "explode": true,
                 "schema": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 }
             }
         }
