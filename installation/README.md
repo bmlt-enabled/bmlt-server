@@ -50,3 +50,33 @@ To change server settings, go to the Server Settings item under the Administrati
 If you export a database to share with others, you should probably set Google Maps API Key to the empty string first.
 
 For versions of the BMLT server prior to 4.1.0, `auto-config.inc.php` could also contain a large number of additional variable definitions. In 4.1.0, these are moved to the database, and can be inspected or updated using Server Settings. If you are migrating from an older version of the server, there is a migration that runs once when upgrading to 4.1.0 that will copy these values out of `auto-config.inc.php` and into the database. After the migration is run, these other variables in `auto-config.inc.php` will no longer have any effect on the server, and you can simplify `auto-config.inc.php` if you wish.
+
+## Optional: Compress JSON Responses
+
+This makes large meeting searches download faster (about 90% smaller). The server works fine without it.
+
+The Docker image already does this. Otherwise, pick one:
+
+**If you have root access** (Ubuntu or Debian with Apache):
+```
+echo 'AddOutputFilterByType DEFLATE application/json' | sudo tee /etc/apache2/conf-available/bmlt-compress.conf
+sudo a2enmod deflate filter
+sudo a2enconf bmlt-compress
+sudo apache2ctl configtest && sudo systemctl restart apache2
+```
+
+To undo it:
+```
+sudo a2disconf bmlt-compress && sudo systemctl reload apache2
+```
+
+**On shared hosting with Apache:** add this to the `.htaccess` file in the directory that holds `main_server`, or create that file if there isn't one. Don't use the one inside `main_server`, since updates overwrite it.
+```
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE application/json
+    </IfModule>
+</IfModule>
+```
+
+If your site shows a "500 Server Error" afterward, your host doesn't allow this. Just remove those lines.
