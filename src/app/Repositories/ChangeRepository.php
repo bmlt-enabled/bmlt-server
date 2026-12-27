@@ -7,6 +7,7 @@ use App\Interfaces\ServiceBodyRepositoryInterface;
 use App\Models\Change;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 class ChangeRepository implements ChangeRepositoryInterface
 {
@@ -20,6 +21,20 @@ class ChangeRepository implements ChangeRepositoryInterface
     public function getMeetingChanges(?string $startDate = null, ?string $endDate = null, ?int $meetingId = null, ?int $serviceBodyId = null, ?array $changeTypes = null): Collection
     {
         return $this->getBuilder($startDate, $endDate, $meetingId, $serviceBodyId, $changeTypes)->get();
+    }
+
+    public function getMeetingChangesInChunks(?string $startDate = null, ?string $endDate = null, ?int $meetingId = null, ?int $serviceBodyId = null, ?array $changeTypes = null): LazyCollection
+    {
+        $builder = $this->getBuilder($startDate, $endDate, $meetingId, $serviceBodyId, $changeTypes);
+        $ids = $builder->toBase()->pluck('id_bigint');
+
+        return LazyCollection::make(function () use ($builder, $ids) {
+            foreach ($ids->chunk(500) as $chunk) {
+                foreach ($builder->clone()->whereIn('id_bigint', $chunk)->get() as $change) {
+                    yield $change;
+                }
+            }
+        });
     }
 
     public function getMeetingLastChangeTimes(?string $startDate = null, ?string $endDate = null, ?int $meetingId = null, ?int $serviceBodyId = null, ?array $changeTypes = null): Collection

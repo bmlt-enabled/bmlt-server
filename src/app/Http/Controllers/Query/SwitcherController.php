@@ -131,7 +131,7 @@ class SwitcherController extends Controller
                 } elseif ($switcher == 'GetFieldValues') {
                     $response = $this->getFieldValues($request);
                 } elseif ($switcher == 'GetChanges') {
-                    $response = $this->getMeetingChanges($request);
+                    return $this->streamMeetingChanges($request, $dataFormat == 'jsonp' ? $request->input('callback', 'callback') : null);
                 } elseif ($switcher == 'GetServerInfo') {
                     $response = $this->getServerInfo($request);
                 } else {
@@ -638,7 +638,7 @@ class SwitcherController extends Controller
         return new JsonResponse($fieldValues);
     }
 
-    private function getMeetingChanges(Request $request): BaseJsonResponse
+    private function streamMeetingChanges(Request $request, ?string $callback): StreamedResponse
     {
         $validated = $request->validate([
             'start_date' => 'date_format:Y-m-d',
@@ -655,9 +655,20 @@ class SwitcherController extends Controller
         $meetingId = $validated['meeting_id'] ?? null;
         $serviceBodyId = $validated['service_body_id'] ?? null;
 
-        $changes = $this->changeRepository->getMeetingChanges($startDate, $endDate, $meetingId, $serviceBodyId);
+        $changes = $this->changeRepository->getMeetingChangesInChunks($startDate, $endDate, $meetingId, $serviceBodyId);
 
-        return MeetingChangeResource::collection($changes)->response();
+        // Validates the callback name and picks the content type
+        $contentType = (new JsonResponse())->withCallback($callback)->headers->get('Content-Type');
+
+        return response()->stream(function () use ($request, $changes, $callback) {
+            echo is_null($callback) ? '[' : "/**/$callback([";
+            $separator = '';
+            foreach ($changes as $change) {
+                echo $separator, json_encode((new MeetingChangeResource($change))->resolve($request), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+                $separator = ',';
+            }
+            echo is_null($callback) ? ']' : ']);';
+        }, 200, ['Content-Type' => $contentType]);
     }
 
     private function getServerInfo($request): BaseJsonResponse

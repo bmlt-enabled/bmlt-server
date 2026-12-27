@@ -199,8 +199,41 @@ class GetChangesTest extends TestCase
         $response = $this->get('/client_interface/jsonp/?switcher=GetChanges&callback=asdf');
         $response->assertStatus(200);
         $response->assertHeader('Content-Type', 'text/javascript; charset=utf-8');
-        $content = $response->content();
+        $content = $response->streamedContent();
         $this->assertEquals('/**/asdf([]);', $content);
+    }
+
+    public function testChangesSpanningChunksAreCompleteAndOrdered()
+    {
+        $ids = range(100001, 100501);
+        Change::query()->insert(array_map(fn ($id) => [
+            'id_bigint' => $id,
+            'user_id_bigint' => 0,
+            'service_body_id_bigint' => 1,
+            'lang_enum' => 'en',
+            'change_date' => $id % 2 ? '2022-01-01' : '2022-01-02',
+            'object_class_string' => 'c_comdef_meeting',
+            'change_type_enum' => 'comdef_change_type_new',
+        ], $ids));
+
+        $isNewer = fn ($id) => $id % 2 == 0;
+        $descending = array_reverse($ids);
+        $expected = [...array_filter($descending, $isNewer), ...array_filter($descending, fn ($id) => !$isNewer($id))];
+
+        $json = $this->get('/client_interface/json/?switcher=GetChanges')->assertStatus(200)->streamedContent();
+        $this->assertSame(array_map('strval', $expected), array_column(json_decode($json, true), 'change_id'));
+
+        MeetingChangeResource::resetStaticVariables();
+        $jsonp = $this->get('/client_interface/jsonp/?switcher=GetChanges&callback=asdf')->assertStatus(200)->streamedContent();
+        $this->assertSame("/**/asdf($json);", $jsonp);
+    }
+
+    public function testNoChanges()
+    {
+        $response = $this->get('/client_interface/json/?switcher=GetChanges')
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/json');
+        $this->assertSame('[]', $response->streamedContent());
     }
 
     public function testCreated()
@@ -270,7 +303,7 @@ class GetChangesTest extends TestCase
             ->assertStatus(200)
             ->assertJsonCount(1);
         // Decoded assertions can't tell {} from [], so check the raw body.
-        $this->assertStringContainsString('"json_data":{}', $response->content());
+        $this->assertStringContainsString('"json_data":{}', $response->streamedContent());
     }
 
     public function testNoUser()
