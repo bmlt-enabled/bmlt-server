@@ -261,6 +261,18 @@ class GetChangesTest extends TestCase
             ]);
     }
 
+    public function testNoBeforeOrAfterJsonDataIsEmptyObject()
+    {
+        $user = $this->createUser();
+        $change = $this->createChange(null, ['meeting_name' => 'after'], $user);
+        Change::query()->where('id_bigint', $change->id_bigint)->update(['before_object' => null, 'after_object' => null]);
+        $response = $this->get('/client_interface/json/?switcher=GetChanges')
+            ->assertStatus(200)
+            ->assertJsonCount(1);
+        // Decoded assertions can't tell {} from [], so check the raw body.
+        $this->assertStringContainsString('"json_data":{}', $response->content());
+    }
+
     public function testNoUser()
     {
         $user = $this->createUser();

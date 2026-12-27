@@ -45,15 +45,16 @@ class FieldsController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'List of distinct values with usage counts',
+                description: 'List of distinct values and the meetings that use them. Each item has two properties: `ids`, and one named after the requested `meeting_key` that holds the value (e.g. `{"location_municipality": "Boston", "ids": "1,2"}`). Empty values are returned as `NULL`.',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(
                         type: 'object',
+                        required: ['ids'],
                         properties: [
-                            new OA\Property(property: 'ids', type: 'string'),
-                            new OA\Property(property: 'meeting_key_value', type: 'string'),
-                        ]
+                            new OA\Property(property: 'ids', type: 'string', description: 'Comma-separated meeting IDs.'),
+                        ],
+                        additionalProperties: new OA\AdditionalProperties(type: 'string')
                     )
                 )
             ),
