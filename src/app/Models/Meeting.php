@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 
 class Meeting extends Model
@@ -82,7 +83,7 @@ class Meeting extends Model
         return $this->belongsTo(RootServer::class, 'root_server_id');
     }
 
-    public function serviceBody()
+    public function serviceBody(): BelongsTo
     {
         return $this->belongsTo(ServiceBody::class, 'service_body_bigint');
     }

@@ -24,6 +24,7 @@ use Illuminate\Http\JsonResponse as BaseJsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -498,13 +499,20 @@ class SwitcherController extends Controller
     private function meetingsToArrayInChunks(Collection $meetings, callable $toArray): array
     {
         $result = [];
-        foreach (EloquentCollection::make($meetings)->chunk(500) as $chunk) {
-            $chunk->load(['data:meetingid_bigint,key,data_string', 'longdata:meetingid_bigint,key,data_blob']);
+        foreach ($this->chunksWithData($meetings) as $chunk) {
             array_push($result, ...array_values($toArray($chunk)));
-            $chunk->each(fn ($meeting) => $meeting->unsetRelation('data')->unsetRelation('longdata'));
         }
 
         return $result;
+    }
+
+    private function chunksWithData(Collection $meetings): \Generator
+    {
+        foreach (EloquentCollection::make($meetings)->chunk(500) as $chunk) {
+            $chunk->load(['data:meetingid_bigint,key,data_string', 'longdata:meetingid_bigint,key,data_blob']);
+            yield $chunk;
+            $chunk->each(fn ($meeting) => $meeting->unsetRelation('data')->unsetRelation('longdata'));
+        }
     }
 
     private function getFormats(Request $request): BaseJsonResponse
@@ -745,7 +753,7 @@ class SwitcherController extends Controller
             $nawsExportFormatsAtFront =  ['VM', 'TC', 'HYBR', 'W', 'M', 'GL'];
 
             $allServices = $this->serviceBodyRepository->getChildren([$validated['sb_id']]);
-            $meetings = $this->meetingRepository->getSearchResults(servicesInclude: $allServices, published: null, eagerServiceBodies: true, sortKeys: ['lang_enum', 'weekday_tinyint', 'start_time', 'id_bigint']);
+            $meetings = $this->meetingRepository->getSearchResults(servicesInclude: $allServices, published: null, eagerServiceBodies: true, eagerData: false, sortKeys: ['lang_enum', 'weekday_tinyint', 'start_time', 'id_bigint']);
             $existingMeetingIds = $meetings->map(fn ($meeting) => $meeting->id_bigint);
             $deletedMeetingData = [];
             $seenDeletedMeetingIds = [];
@@ -807,7 +815,9 @@ class SwitcherController extends Controller
                     return $meeting;
                 })
                 ->reject(fn ($meeting) => is_null($meeting));
-            $meetings = $meetings->concat($deletedMeetings);
+            $meetings = LazyCollection::make(fn () => $this->chunksWithData($meetings))
+                ->collapse()
+                ->concat(EloquentCollection::make($deletedMeetings)->load('serviceBody'));
             $allFormats = $this->formatRepository->search(langEnums: [App::currentLocale()], showAll: true)
                 ->reject(fn ($fmt) => is_null($fmt->key_string) || empty(trim($fmt->key_string)));
             $formatIdToWorldId = $allFormats->mapWithKeys(fn ($fmt, $_) => [$fmt->shared_id_bigint => $fmt->worldid_mixed]);

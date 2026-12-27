@@ -617,6 +617,55 @@ class GetNawsExportTest extends TestCase
         $this->assertTrue($rows[4]['bmlt_id'] == $meeting3->id_bigint || $rows[4]['bmlt_id'] == $meeting6->id_bigint);
     }
 
+    public function testQueryCountDoesNotGrowWithDeletedMeetings()
+    {
+        $area = $this->createArea('area1', 'area1', 0, worldId: 'AR123');
+        $deleteMeeting = fn (int $i) => app(MeetingRepository::class)->delete(
+            $this->createMeeting(['service_body_bigint' => $area->id_bigint, 'worldid_mixed' => "G$i"])->id_bigint
+        );
+        $export = function () use ($area) {
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+            $csv = $this->get("/client_interface/csv/?switcher=GetNAWSDump&sb_id=$area->id_bigint")->assertStatus(200)->streamedContent();
+            $queryCount = count(DB::getQueryLog());
+            $reader = CsvReader::createFromString($csv);
+            $reader->setHeaderOffset(0);
+            return [$queryCount, array_values(iterator_to_array($reader->getRecords()))];
+        };
+
+        $deleteMeeting(1);
+        $export(); // warm any caches
+        [$expected] = $export();
+        foreach (range(2, 5) as $i) {
+            $deleteMeeting($i);
+        }
+        [$actual, $rows] = $export();
+        $this->assertEquals($expected, $actual);
+        $this->assertCount(5, $rows);
+        $this->assertEquals(array_fill(0, 5, 'AR123'), array_column($rows, 'AreaRegion'));
+    }
+
+    public function testExportSpanningChunksIsComplete()
+    {
+        $area = $this->createArea('area1', 'area1', 0, worldId: 'AR123');
+        $ids = range(100001, 100501);
+        Meeting::query()->insert(array_map(fn ($id) => array_merge(self::$mainFieldDefaults, ['id_bigint' => $id, 'service_body_bigint' => $area->id_bigint]), $ids));
+        MeetingData::query()->insert(array_map(fn ($id) => [
+            'meetingid_bigint' => $id,
+            'key' => 'meeting_name',
+            'field_prompt' => 'Meeting Name',
+            'lang_enum' => 'en',
+            'data_string' => "name $id",
+            'visibility' => 0,
+        ], $ids));
+
+        $csv = $this->get("/client_interface/csv/?switcher=GetNAWSDump&sb_id=$area->id_bigint")->assertStatus(200)->streamedContent();
+        $reader = CsvReader::createFromString($csv);
+        $reader->setHeaderOffset(0);
+        $names = array_column(iterator_to_array($reader->getRecords()), 'CommitteeName');
+        $this->assertSame(array_map(fn ($id) => "name $id", $ids), $names);
+    }
+
     public function testRejectsNonCsvFormat()
     {
         $area1 = $this->createArea('area1', 'area1', 0);
